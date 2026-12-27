@@ -114,33 +114,52 @@ test("deshortenTweet expands short links from entities and the expansion cache",
     urls: [{ url: "https://t.co/abc123", expandedUrl: "https://youtu.be/q", displayUrl: "youtu.be/q" }],
     entities: { urls: [] },
   };
+  const deadTweet = {
+    id: "2",
+    text: "Dead https://t.co/dead123",
+    urls: [{ url: "https://t.co/dead123", expandedUrl: "https://t.co/dead123", displayUrl: "t.co/dead123" }],
+    entities: { urls: [] },
+  };
   deshortenTweet(tweet, {
     "https://youtu.be/q": "https://www.youtube.com/watch?v=q",
     "http://bit.ly/xyz": "https://example.com/page",
   });
+  deshortenTweet(deadTweet, {});
   assert.equal(tweet.text, "Watch https://www.youtube.com/watch?v=q and https://example.com/page");
   assert.equal(tweet.urls[0].expandedUrl, "https://www.youtube.com/watch?v=q");
   assert.equal(tweet.urls[0].url, "https://www.youtube.com/watch?v=q");
   assert.equal(tweet.entities.urls[0].expandedUrl, "https://www.youtube.com/watch?v=q");
+  assert.equal(deadTweet.text, "Dead https://t.co/dead123");
+  assert.deepEqual(deadTweet.deadLinks, ["https://t.co/dead123"]);
+  assert.equal(deadTweet.urls[0].dead, true);
 });
 
-test("generated snapshot hides early personal tweets and all short hyperlinks", () => {
+test("generated snapshot hides early personal tweets and marks dead short links", () => {
   const cutoffAt = "2009-06-30T05:57:21.000Z";
   assert.ok(tweets.every((tweet) => !tweet.createdAt || tweet.createdAt >= cutoffAt));
   assert.ok(tweets.some((tweet) => tweet.id === "2399912342"));
   assert.ok(!tweets.some((tweet) => tweet.id === "1612002749"));
   assert.ok(external.every((tweet) => !tweet.createdAt || tweet.createdAt >= cutoffAt));
+  let deadOccurrences = 0;
   for (const tweet of [...tweets, ...external]) {
+    const deadLinks = new Set([...(tweet.deadLinks || []), ...(tweet.retweet?.deadLinks || [])]);
     for (const text of [tweet.text, tweet.retweet?.text]) {
       for (const match of String(text || "").matchAll(/https?:\/\/[^\s<>"')]+/gi)) {
         const { href } = trimUrlToken(match[0]);
-        assert.ok(!isShortUrl(href), "short link remained in " + tweet.id + ": " + href);
+        if (isShortUrl(href)) {
+          assert.ok(deadLinks.has(href), "unmarked short link remained in " + tweet.id + ": " + href);
+          deadOccurrences += 1;
+        }
       }
     }
     for (const url of tweet.urls || []) {
-      assert.ok(!isShortUrl(url.expandedUrl || url.url || ""), "short entity URL remained in " + tweet.id);
+      if (isShortUrl(url.expandedUrl || url.url || "")) {
+        assert.equal(url.dead, true, "short entity URL was not marked dead in " + tweet.id);
+        assert.ok(deadLinks.has(url.url) || deadLinks.has(url.expandedUrl), "short entity URL missing deadLinks in " + tweet.id);
+      }
     }
   }
+  assert.ok(deadOccurrences > 0, "expected dead short links to remain visible with dead markers");
   const twitchTweet = tweets.find((tweet) => tweet.id === "1560469651926446080");
   assert.match(twitchTweet.text, /https:\/\/twitch\.tv\/balupton/);
   assert.equal(twitchTweet.urls[0].expandedUrl, "https://twitch.tv/balupton");

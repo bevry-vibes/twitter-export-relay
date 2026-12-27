@@ -112,7 +112,8 @@ function renderTweetText(tweet) {
   for (const url of tweet.urls || []) {
     if (url.url) urlMap.set(url.url, url.expandedUrl || url.url);
   }
-  const tokenPattern = /(https?:\/\/[^\s<>"']+|@[A-Za-z0-9_]+|#[\p{L}\p{N}_]+)/gu;
+  const deadLinks = new Set(tweet.deadLinks || []);
+  const tokenPattern = /(https?:\/\/[^\s<>"'…”]+|@[A-Za-z0-9_]+|#[\p{L}\p{N}_]+)/gu;
   let html = "";
   let lastIndex = 0;
   for (const match of text.matchAll(tokenPattern)) {
@@ -127,7 +128,9 @@ function renderTweetText(tweet) {
         href = href.slice(0, -1);
       }
       const mapped = urlMap.get(href) || href;
-      if (/^https?:\/\//i.test(mapped)) {
+      if (deadLinks.has(href) || deadLinks.has(mapped)) {
+        html += `<span class="dead-link" title="This short link is dead and could not be recovered from public archives">${escapeHtml(href)} <span class="dead-link-label">dead link</span></span>${escapeHtml(trailing)}`;
+      } else if (/^https?:\/\//i.test(mapped)) {
         html += `<a href="${escapeHtml(mapped)}" target="_blank" rel="nofollow noopener noreferrer">${escapeHtml(mapped)}</a>${escapeHtml(trailing)}`;
       } else {
         html += escapeHtml(token);

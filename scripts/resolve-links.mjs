@@ -263,14 +263,100 @@ export function collectShortUrls({ tweets = [], externalTweets = [] } = {}) {
     }
   };
   for (const tweet of tweets) {
+    for (const dead of tweet.deadLinks || []) needed.add(dead);
+    for (const dead of tweet.retweet?.deadLinks || []) needed.add(dead);
     addText(tweet.text, tweet);
     addText(tweet.retweet?.text, tweet);
   }
-  for (const tweet of externalTweets) addText(tweet.text, tweet);
+  for (const tweet of externalTweets) {
+    for (const dead of tweet.deadLinks || []) needed.add(dead);
+    addText(tweet.text, tweet);
+  }
   for (const value of entityMap.values()) {
     if (isShortUrl(value)) needed.add(value);
   }
   return { needed, entityMap, mediaFallback };
+}
+
+async function waybackAvailability(url) {
+  const availabilityUrl = "https://archive.org/wayback/available?url=" + encodeURIComponent(url);
+  try {
+    const result = await execFileAsync("curl", [
+      "-sS",
+      "--max-time", "15",
+      "-A", "Mozilla/5.0",
+      availabilityUrl,
+    ], { encoding: "utf8", maxBuffer: 1024 * 1024 });
+    const availability = JSON.parse(result.stdout);
+    return availability?.archived_snapshots?.closest || null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveViaWayback(url) {
+  let sourceUrl = url;
+  let closest = await waybackAvailability(url);
+  if (!closest) {
+    const alternate = url.startsWith("http://") ? "https://" + url.slice("http://".length) : "http://" + url.slice("https://".length);
+    if (alternate !== url) {
+      const alternateClosest = await waybackAvailability(alternate);
+      if (alternateClosest) {
+        sourceUrl = alternate;
+        closest = alternateClosest;
+      }
+    }
+  }
+  if (!closest?.timestamp) return null;
+  const timestamp = String(closest.timestamp);
+  const playbackUrl = "https://web.archive.org/web/" + timestamp + "id_/" + sourceUrl;
+  let headersAndBody = "";
+  try {
+    const result = await execFileAsync("curl", [
+      "-sS",
+      "-L",
+      "--max-redirs", "2",
+      "--max-time", "20",
+      "-A", "Mozilla/5.0",
+      "-D", "-",
+      playbackUrl,
+    ], { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+    headersAndBody = result.stdout;
+  } catch (error) {
+    headersAndBody = String(error?.stdout || "");
+  }
+  if (!headersAndBody) return null;
+  const headerBlock = headersAndBody.split(/\r?\n\r?\n/)[0] || "";
+  const locationHeaders = [];
+  for (const line of headerBlock.split(/\r?\n/)) {
+    const match = line.match(/^(?:x-archive-orig-)?location:\s*(.+)$/i);
+    if (match) locationHeaders.push(match[1].trim());
+  }
+  const candidates = [];
+  for (const raw of locationHeaders) {
+    try {
+      candidates.push(new URL(raw, url).toString());
+    } catch {}
+  }
+  for (const match of headersAndBody.matchAll(/<meta[^>]+http-equiv=["']?refresh["']?[^>]+content=["'][^"']*?url=([^"'\s>]+)/gi)) {
+    try { candidates.push(new URL(match[1], url).toString()); } catch {}
+  }
+  for (const match of headersAndBody.matchAll(/(?:window\.location(?:\.href)?|location\.replace|location\.assign)\s*=\s*["']([^"']+)["']|location\.(?:replace|assign)\(\s*["']([^"']+)["']/gi)) {
+    const value = match[1] || match[2] || "";
+    try { candidates.push(new URL(value, url).toString()); } catch {}
+  }
+  for (const match of headersAndBody.matchAll(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/gi)) {
+    try { candidates.push(new URL(match[1], url).toString()); } catch {}
+  }
+  for (const candidate of candidates) {
+    if (!/^https?:\/\//i.test(candidate)) continue;
+    if (/web\.archive\.org/i.test(candidate)) continue;
+    if (candidate === url) continue;
+    if (!isShortUrl(candidate)) return candidate;
+    const resolved = await resolveRedirectChain(candidate);
+    if (resolved && !isShortUrl(resolved)) return resolved;
+  }
+  return null;
 }
 
 async function mapPool(items, concurrency, worker) {
@@ -300,26 +386,46 @@ async function main() {
     if (!expansions[shortUrl] && !isShortUrl(expandedUrl)) expansions[shortUrl] = expandedUrl;
   }
   const pending = [...needed].filter((url) => !expansions[url] && !expansions[cachedPathFor(url)]);
+  const waybackOnly = process.argv.includes("--wayback-only");
   let resolvedCount = 0;
   let fallbackCount = 0;
   const unresolved = [];
-  await mapPool(pending, 10, async (url) => {
-    const final = await resolveRedirectChain(url);
-    if (final && !isShortUrl(final)) {
-      expansions[url] = final;
-      if (url.startsWith("http://")) expansions[cachedPathFor(url)] = final;
-      resolvedCount += 1;
-      return;
+  if (!waybackOnly) {
+    await mapPool(pending, 10, async (url) => {
+      const final = await resolveRedirectChain(url);
+      if (final && !isShortUrl(final)) {
+        expansions[url] = final;
+        if (url.startsWith("http://")) expansions[cachedPathFor(url)] = final;
+        resolvedCount += 1;
+        return;
+      }
+      const fallback = mediaFallback.get(url) || (url.startsWith("http://") ? mediaFallback.get(cachedPathFor(url)) : null);
+      if (fallback && !isShortUrl(fallback)) {
+        expansions[url] = fallback;
+        if (url.startsWith("http://")) expansions[cachedPathFor(url)] = fallback;
+        fallbackCount += 1;
+        return;
+      }
+      unresolved.push(url);
+    });
+  } else {
+    unresolved.push(...pending);
+  }
+  const afterHttp = unresolved.filter((url) => !expansions[url] && !expansions[cachedPathFor(url)]);
+  const stillUnresolved = [];
+  let waybackResolved = 0;
+  await mapPool(afterHttp, 8, async (url) => {
+    const recovered = await resolveViaWayback(url);
+    if (recovered && !isShortUrl(recovered)) {
+      expansions[url] = recovered;
+      if (url.startsWith("http://")) expansions[cachedPathFor(url)] = recovered;
+      waybackResolved += 1;
+    } else {
+      stillUnresolved.push(url);
     }
-    const fallback = mediaFallback.get(url) || (url.startsWith("http://") ? mediaFallback.get(cachedPathFor(url)) : null);
-    if (fallback && !isShortUrl(fallback)) {
-      expansions[url] = fallback;
-      if (url.startsWith("http://")) expansions[cachedPathFor(url)] = fallback;
-      fallbackCount += 1;
-      return;
-    }
-    unresolved.push(url);
   });
+  unresolved.length = 0;
+  unresolved.push(...stillUnresolved);
   for (const [shortUrl, expandedUrl] of Object.entries(expansions)) {
     if (!expandedUrl || expandedUrl === shortUrl || isShortUrl(expandedUrl)) delete expansions[shortUrl];
   }
@@ -329,6 +435,7 @@ async function main() {
     pending: pending.length,
     resolved: resolvedCount,
     fallback: fallbackCount,
+    waybackResolved,
     unresolved: unresolved.length,
     totalExpansions: Object.keys(sorted).length,
     unresolvedSample: unresolved.slice(0, 100),

@@ -398,6 +398,7 @@ export function deshortenTweet(tweet, expansions = {}) {
     }
     return current;
   };
+  const deadTokens = new Set();
   const replaceTokens = (text) => {
     if (!text) return text;
     let output = String(text);
@@ -405,16 +406,24 @@ export function deshortenTweet(tweet, expansions = {}) {
       const resolved = lookup(token);
       if (resolved && !isShortUrl(resolved) && /^https?:\/\//i.test(resolved)) return resolved;
       if (mediaFallbacks.length) return mediaFallbacks[0];
-      return "";
+      deadTokens.add(token);
+      return token;
     });
     output = output.replace(/https?:\/\/[^\s<>"')]+/gi, (match) => {
       const { href, trailing } = trimUrlToken(match);
       if (!isShortUrl(href)) return match;
       const resolved = lookup(href);
       if (resolved && !isShortUrl(resolved) && /^https?:\/\//i.test(resolved)) return resolved + trailing;
-      return trailing;
+      deadTokens.add(href);
+      return match;
     });
-    output = output.replace(/https?:\/\/t\.co(?:\/[A-Za-z0-9]*)?/gi, "");
+    output = output.replace(/https?:\/\/t\.co(?:\/[A-Za-z0-9]*)?/gi, (token) => {
+      if (isShortUrl(token)) {
+        deadTokens.add(token);
+        return token;
+      }
+      return token;
+    });
     return output.replace(/[ \t]+$/gm, "");
   };
   tweet.text = replaceTokens(tweet.text);
@@ -425,15 +434,30 @@ export function deshortenTweet(tweet, expansions = {}) {
     const base = url.expandedUrl || url.url || "";
     let resolved = lookup(base);
     if ((!resolved || resolved === base) && original) resolved = lookup(original) || resolved;
-    if (!resolved || isShortUrl(resolved)) continue;
-    url.url = resolved;
-    url.expandedUrl = resolved;
-    url.displayUrl = resolved.replace(/^https?:\/\//, "");
-    keptUrls.push(url);
+    if (resolved && !isShortUrl(resolved) && /^https?:\/\//i.test(resolved)) {
+      url.url = resolved;
+      url.expandedUrl = resolved;
+      url.displayUrl = resolved.replace(/^https?:\/\//, "");
+      delete url.dead;
+      keptUrls.push(url);
+    } else {
+      const deadUrl = original || base;
+      if (deadUrl) deadTokens.add(deadUrl);
+      url.dead = true;
+      keptUrls.push(url);
+    }
   }
   if (Array.isArray(tweet.urls)) tweet.urls = keptUrls;
   if (tweet.entities?.urls) {
-    tweet.entities.urls = (tweet.urls || []).map(({ url, expandedUrl, displayUrl }) => ({ url, expandedUrl, displayUrl }));
+    tweet.entities.urls = (tweet.urls || []).map(({ url, expandedUrl, displayUrl, dead }) => ({ url, expandedUrl, displayUrl, ...(dead ? { dead: true } : {}) }));
+  }
+  const deadList = [...deadTokens];
+  if (deadList.length) {
+    tweet.deadLinks = deadList;
+    if (tweet.retweet) tweet.retweet.deadLinks = deadList;
+  } else {
+    delete tweet.deadLinks;
+    if (tweet.retweet) delete tweet.retweet.deadLinks;
   }
   return tweet;
 }

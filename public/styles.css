@@ -85,6 +85,30 @@ p { margin: 0 0 0.8rem; }
 .skip-link { position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--accent-contrast); padding: 0.6rem 1rem; z-index: 100; border-radius: 0 0 8px 0; }
 .skip-link:focus { left: 0; }
 .muted { color: var(--muted); }
+.dead-link {
+  display: inline;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: 5px;
+  padding: 0.02rem 0.28rem;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+}
+.dead-link-label {
+  font-size: 0.68em;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-block;
+  margin-left: 0.2rem;
+  padding: 0.05rem 0.28rem;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+}
 .small { font-size: 0.84rem; }
 
 .history-banner {

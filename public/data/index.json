@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T22:23:56.401Z",
+  "generatedAt": "2026-12-27T22:36:14.440Z",
   "profile": {
     "id": "49753661",
     "screenName": "balupton",
@@ -1530,6 +1530,10 @@
       "count": 69
     },
     {
+      "domain": "d.pr",
+      "count": 63
+    },
+    {
       "domain": "gist.github.com",
       "count": 62
     },
@@ -1620,10 +1624,6 @@
     {
       "domain": "chill.com",
       "count": 10
-    },
-    {
-      "domain": "cf.textile.io",
-      "count": 9
     }
   ],
   "exports": [
@@ -1633,7 +1633,6 @@
       "date": "2016-08-03T01:49:22.000Z",
       "sourceFile": "49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip",
       "duplicateFiles": [
-        "49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip",
         "2021-07-19 - 49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip"
       ],
       "tweetCount": 7157,
@@ -1649,7 +1648,6 @@
       "date": "2016-11-24T07:20:10.000Z",
       "sourceFile": "twitter export.zip",
       "duplicateFiles": [
-        "twitter export.zip",
         "2021-07-19 - twitter export.zip"
       ],
       "tweetCount": 7533,
@@ -1664,9 +1662,7 @@
       "label": "2018-08-12",
       "date": "2018-08-12T00:00:00.000Z",
       "sourceFile": "twitter-2018-08-12-e14f5045f0c3424a7266eb1f6c4adece9957053b40f51e10fcf7713efcfddff9.zip",
-      "duplicateFiles": [
-        "twitter-2018-08-12-e14f5045f0c3424a7266eb1f6c4adece9957053b40f51e10fcf7713efcfddff9.zip"
-      ],
+      "duplicateFiles": [],
       "tweetCount": 0,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 0,
@@ -1679,9 +1675,7 @@
       "label": "2020-07-08",
       "date": "2020-07-08T00:00:00.000Z",
       "sourceFile": "twitter-2020-07-08-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
-      "duplicateFiles": [
-        "twitter-2020-07-08-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
-      ],
+      "duplicateFiles": [],
       "tweetCount": 10488,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 10488,
@@ -1694,9 +1688,7 @@
       "label": "2020-11-19",
       "date": "2020-11-19T00:00:00.000Z",
       "sourceFile": "twitter-2020-11-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
-      "duplicateFiles": [
-        "twitter-2020-11-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
-      ],
+      "duplicateFiles": [],
       "tweetCount": 4148,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 70,
@@ -1709,9 +1701,7 @@
       "label": "2021-01-04",
       "date": "2021-01-04T00:00:00.000Z",
       "sourceFile": "twitter-2021-01-04-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
-      "duplicateFiles": [
-        "twitter-2021-01-04-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
-      ],
+      "duplicateFiles": [],
       "tweetCount": 4080,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 4,
@@ -1724,9 +1714,7 @@
       "label": "2022-08-19",
       "date": "2022-08-19T00:00:00.000Z",
       "sourceFile": "twitter-2022-08-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
-      "duplicateFiles": [
-        "twitter-2022-08-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
-      ],
+      "duplicateFiles": [],
       "tweetCount": 182,
       "explicitDeletedCount": 6,
       "addedSincePrevious": 182,

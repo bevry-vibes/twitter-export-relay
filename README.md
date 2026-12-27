@@ -16,7 +16,7 @@ It also uses public archives such as the Wayback Machine to add missing tweets a
 - Export snapshot timeline and aggregate charts.
 - Public JSON endpoints: `/v1/index.json` and `/v1/tweets.json`.
 - Prominent historical-context notice explaining that old opinions and musings do not reflect current views.
-- Hyperlinks are deshortened to their destination URLs; unresolved dead or truncated short links are removed instead of shown as t.co/shortener links.
+- Hyperlinks are deshortened to their destination URLs; unresolved dead or truncated short links remain visible with a clear "dead link" marker instead of being clickable.
 - Tweets earlier than the June 2009 cutoff at `/t/2399912342` are excluded from every public output.
 - Disallow-all crawler policy covering search engines, scrapers, and AI crawlers through `robots.txt`, meta robots, and `X-Robots-Tag` headers.
 - Static website on a Cloudflare Worker with custom domain `twitter.balupton.com`.
@@ -85,7 +85,7 @@ Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet 
 The committed build includes 1,584 parsed Wayback Machine captures and 12,693 external thread context tweets from public archives and the FxTwitter v2 conversation API.
 The archive captures recover 607 older own tweets and add thread replies for tweets such as the September 2014 `#bendgate` tweet.
 A wildcard CDX pass found 1,538 archived own tweet URLs; screen-level CDX passes checked external targets in bulk.
-All short hyperlinks in public tweets and thread context are resolved through `data/url-expansions.json` and URL entities; dead or truncated short links are dropped.
+All short hyperlinks in public tweets and thread context are resolved through `data/url-expansions.json`, URL entities, and Wayback/archive capture lookups; Wayback lookups recovered four dead t.co destinations, and the remaining 267 dead or truncated short links stay visible with a dead-link indicator.
 The FxTwitter conversation pass resolves live reply parents, ancestors, quotes, and replies from other accounts across 3,104 conversations, including the July 2018 thread at `/t/1019246283033231360` (43 tweets).
 All 4,088 referenced external targets were checked: 2,883 were live and resolved through X conversations, 54 were recovered through Wayback captures, and 1,151 deleted or unavailable tweets had no public archive record and keep fallback links.
 External thread context is loaded lazily when a thread opens so the main archive stays fast.
@@ -99,7 +99,7 @@ Run `npm run enrich` or `npm run enrich:all` with more time to extend the archiv
 - Only public profile fields and public tweet content are exported.
 - Missing tweets are added only when a public archive page provides the record.
 - Tweets earlier than `/t/2399912342` (2009-06-30) are excluded from public data, search, stats, exports, and API endpoints.
-- Shortened URLs are expanded to their destination URLs before publishing; unresolvable short links are omitted.
+- Shortened URLs are expanded to their destination URLs before publishing; dead or unresolvable short links stay visible with a dead-link indicator. Wayback and archive captures are checked during resolution.
 - All automated crawlers, scrapers, search engines, and AI crawlers are disallowed. No crawler exception is granted.
 
 ## license
