@@ -217,7 +217,7 @@ function tweetCardMarkup(tweet, options = {}) {
   const author = authorFor(tweet);
   const isOwn = !isExternal;
   const profile = state.index?.profile || {};
-  const avatar = isOwn ? (profile.avatarLocal || profile.avatar || "/favicon.svg") : "/favicon.svg";
+  const avatar = isOwn ? (profile.avatarLocal || profile.avatar || "/favicon.svg") : (tweet.author?.avatar || "/favicon.svg");
   const handle = author.screenName ? `@${author.screenName}` : "";
   const dateText = tweet.createdAt ? formatDateTime(tweet.createdAt) : "Date unknown";
   const classes = ["tweet-card"];
@@ -242,8 +242,8 @@ function tweetCardMarkup(tweet, options = {}) {
     contextLines.push(`<div class="tweet-context-line">Reply in archived thread</div>`);
   }
   const captures = archiveCaptures(tweet);
-  const captureLinks = captures.slice(0, 2).map((capture, index) => `<a href="${escapeHtml(capture.archiveUrl || capture.playbackUrl || "#")}" target="_blank" rel="noreferrer nofollow">${escapeHtml(capture.provider === "wayback" ? "Wayback" : capture.provider === "arquivo" ? "Arquivo.pt" : "Archive")} snapshot${captures.length > 1 ? ` ${index + 1}` : ""}</a>`).join(" · ");
-  const coverage = isOwn ? coverageText(tweet) : "External tweet recovered from a public archive page for thread context.";
+  const captureLinks = captures.slice(0, 2).map((capture, index) => `<a href="${escapeHtml(capture.archiveUrl || capture.playbackUrl || "#")}" target="_blank" rel="noreferrer nofollow">${escapeHtml(capture.provider === "wayback" ? "Wayback" : capture.provider === "arquivo" ? "Arquivo.pt" : capture.provider === "fxtwitter" ? "X API" : "Archive")} snapshot${captures.length > 1 ? ` ${index + 1}` : ""}</a>`).join(" · ");
+  const coverage = isOwn ? coverageText(tweet) : tweet.source === "fxtwitter" ? "External tweet from the public X conversation API for thread context." : "External tweet recovered from a public archive page for thread context.";
   const originalUrl = twitterUrl(author.screenName, tweet.id);
   const favoriteCount = Number(tweet.metrics?.favorites ?? tweet.favoriteCount) || 0;
   const retweetCount = Number(tweet.metrics?.retweets ?? tweet.retweetCount) || 0;

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T19:38:00.176Z",
+  "generatedAt": "2026-12-27T19:51:08.030Z",
   "profile": {
     "id": "49753661",
     "screenName": "balupton",
@@ -25,7 +25,7 @@
     "quotes": 364,
     "uniqueHashtags": 218,
     "uniqueMentions": 2688,
-    "externalContextTweets": 18,
+    "externalContextTweets": 169,
     "earliest": "2009-01-25T05:30:02.000Z",
     "latest": "2022-08-19T09:29:10.000Z",
     "totalFavorites": 4234,
@@ -1684,21 +1684,22 @@
   "enrichment": {
     "applied": true,
     "recoveredTweets": 0,
-    "externalTweets": 18,
+    "externalTweets": 169,
     "summary": {
-      "generatedAt": "2026-12-27T19:30:44.948Z",
+      "generatedAt": "2026-12-27T19:49:54.650Z",
       "providers": [
         "wayback",
         "arquivo",
-        "archive.today"
+        "archive.today",
+        "fxtwitter"
       ],
-      "candidates": 50,
-      "queried": 25,
+      "candidates": 0,
+      "queried": 0,
       "capturesFound": 6,
       "pagesFetched": 6,
       "pagesParsed": 6,
       "ownRecovered": 0,
-      "externalTweets": 18,
+      "externalTweets": 169,
       "failures": 0,
       "errors": [],
       "wildcard": {
@@ -1708,7 +1709,32 @@
       "archiveToday": {
         "status": "not-attempted"
       },
-      "note": "Public archive records add missing tweets and thread replies only when an archived page contains them. No tweet text is guessed."
+      "note": "Public archive records add missing tweets and thread replies only when an archived page contains them. No tweet text is guessed.",
+      "fxtwitter": {
+        "seeds": 25,
+        "conversations": 9,
+        "pages": 15,
+        "externalAdded": 68,
+        "failures": 16,
+        "errors": [
+          "fxtwitter 931173133729411072: HTTP 404",
+          "fxtwitter 850126885581340672: HTTP 404",
+          "fxtwitter 931203342050648064: HTTP 404",
+          "fxtwitter 931202428535373824: HTTP 404",
+          "fxtwitter 931202491617644544: HTTP 404",
+          "fxtwitter 931175093853495296: HTTP 404",
+          "fxtwitter 931202584076886016: HTTP 404",
+          "fxtwitter 1529020452701880321: HTTP 404",
+          "fxtwitter 1560225593777860609: HTTP 404",
+          "fxtwitter 700166262068875265: HTTP 404",
+          "fxtwitter 1560469651926446080: HTTP 404",
+          "fxtwitter 1554834468761767942: HTTP 404",
+          "fxtwitter 1554437537405448192: HTTP 404",
+          "fxtwitter 1019367780624183296: HTTP 404",
+          "fxtwitter 1019365767916089344: HTTP 404",
+          "fxtwitter 432169718665842689: HTTP 404"
+        ]
+      }
     }
   },
   "privacy": {

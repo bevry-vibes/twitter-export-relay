@@ -72,7 +72,9 @@ Non-goals:
 - Wildcard CDX queries are retried with limits and delays because they sometimes return "Temporarily Offline".
 - Arquivo.pt provides an independent CDX and playback API.
 - Archive.today is a fallback playback source.
+- The [FxTwitter v2 API](https://docs.fxembed.com/api/twitter/operations/2conversationid/) provides conversation chains and replies for live tweets. A deleted focal tweet returns 404, so enrichment queries the live parent conversation when available.
 - Archived legacy tweet pages contain the main tweet and reply tweets with `data-tweet-id` markers. The parser extracts those records with source URLs and capture timestamps.
+- FxTwitter statuses map `replying_to.status` into the same `inReplyToStatusId` graph used by archived replies, so the site shows ancestor tweets and replies from other accounts in the thread.
 - Missing records are marked with their public archive source. The site never presents guessed text.
 
 ## privacy rules
@@ -104,3 +106,4 @@ Non-goals:
 
 - The Internet Archive wildcard CDX endpoint is intermittent. The enrichment script caches successful responses and records partial failures.
 - Add a Coda document export only if the owner provides one.
+- Extend FxTwitter enrichment to more conversation seeds as the API cache grows.

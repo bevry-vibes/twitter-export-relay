@@ -16,7 +16,7 @@ const USER_AGENT = "twitter-export-relay/0.1 (+https://github.com/bevry-vibes/tw
 const FETCH_DELAY_MS = 250;
 
 export function parseArgs(argv = process.argv.slice(2)) {
-  const args = { limit: 120, contextLimit: 60, maxCaptures: 2, refresh: false, quiet: false, wildcard: true };
+  const args = { limit: 120, contextLimit: 60, maxCaptures: 2, refresh: false, quiet: false, wildcard: true, apiLimit: 60, apiMaxPages: 2 };
   for (let i = 0; i < argv.length; i += 1) {
     const value = argv[i];
     if (value === "--limit" && argv[i + 1]) args.limit = Math.max(0, Number(argv[++i]) || 0);
@@ -25,6 +25,8 @@ export function parseArgs(argv = process.argv.slice(2)) {
     else if (value === "--refresh") args.refresh = true;
     else if (value === "--quiet") args.quiet = true;
     else if (value === "--no-wildcard") args.wildcard = false;
+    else if (value === "--api-limit" && argv[i + 1]) args.apiLimit = Math.max(0, Number(argv[++i]) || 0);
+    else if (value === "--api-max-pages" && argv[i + 1]) args.apiMaxPages = Math.max(1, Number(argv[++i]) || 1);
   }
   return args;
 }
@@ -356,6 +358,7 @@ function toOwnTweet(tweet, capture, source) {
 }
 
 function selectCandidates(tweets, limit) {
+  if (limit <= 0) return [];
   const scored = tweets
     .filter((tweet) => !tweet.archive?.recoveredFromArchives)
     .map((tweet) => ({
@@ -394,6 +397,7 @@ function selectCandidates(tweets, limit) {
 }
 
 function selectContextCandidates(tweets, limit) {
+  if (limit <= 0) return [];
   const ownIds = new Set(tweets.map((tweet) => tweet.id));
   const weights = new Map();
   for (const tweet of tweets) {
@@ -403,6 +407,193 @@ function selectContextCandidates(tweets, limit) {
     }
   }
   return [...weights.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => id);
+}
+
+function parseFxDate(status) {
+  if (status.created_timestamp) {
+    const ms = Number(status.created_timestamp) * 1000;
+    if (Number.isFinite(ms)) return new Date(ms).toISOString();
+  }
+  return normalizeIso(status.created_at);
+}
+
+function fxMedia(status) {
+  const media = [];
+  for (const photo of (status.media && status.media.photos) || []) {
+    const url = photo.url || photo.url_original || null;
+    if (!url) continue;
+    const clean = String(url).split("?")[0];
+    const match = clean.match(/\/([^/]+?)(\.[A-Za-z0-9]+)$/);
+    media.push({
+      id: null,
+      type: "photo",
+      url: clean,
+      mediaKey: match ? match[1] : null,
+      ext: match ? match[2].toLowerCase() : "",
+      expandedUrl: null,
+      displayUrl: null,
+      altText: photo.altText || photo.alt_text || null,
+    });
+  }
+  for (const video of (status.media && status.media.videos) || []) {
+    const url = video.url || video.thumbnail_url || null;
+    if (!url) continue;
+    media.push({
+      id: null,
+      type: "video",
+      url: String(url).split("?")[0],
+      mediaKey: null,
+      ext: ".mp4",
+      expandedUrl: null,
+      displayUrl: null,
+      videoInfo: video.url ? { durationMs: video.duration_millis || null, variants: [{ contentType: "video/mp4", bitrate: video.bitrate || null, url: video.url }] } : null,
+    });
+  }
+  return media;
+}
+
+function fxStatusToExternal(status, context = {}) {
+  const author = status.author || {};
+  const screenName = author.screen_name || null;
+  const parentId = (status.replying_to && status.replying_to.status) || context.parentId || null;
+  const parentScreen = (status.replying_to && status.replying_to.screen_name) || null;
+  const url = status.url || (screenName ? "https://twitter.com/" + screenName + "/status/" + status.id : null);
+  return {
+    id: String(status.id),
+    author: {
+      id: author.id != null ? String(author.id) : null,
+      screenName,
+      name: author.name || "",
+      avatar: author.avatar_url || null,
+    },
+    createdAt: parseFxDate(status),
+    text: String(status.text || ""),
+    media: fxMedia(status),
+    url,
+    hasParent: Boolean(parentId),
+    inReplyToStatusId: parentId,
+    inReplyToScreenName: parentScreen,
+    threadId: context.threadId || null,
+    metrics: {
+      favorites: Number(status.likes) || 0,
+      retweets: Number(status.reposts) || 0,
+      replies: Number(status.replies) || 0,
+      quotes: Number(status.quotes) || 0,
+    },
+    source: "fxtwitter",
+    captures: url ? [{
+      provider: "fxtwitter",
+      timestamp: new Date().toISOString().replace(/[-:T.Z]/g, "").slice(0, 14),
+      archiveUrl: url,
+      source: "fxtwitter",
+    }] : [],
+  };
+}
+
+async function fetchFxConversation(seedId, options = {}) {
+  const pages = [];
+  const seenCursors = new Set();
+  const seenStatusIds = new Set();
+  let cursor = null;
+  for (let page = 0; page < (options.maxPages || 2); page += 1) {
+    const params = new URLSearchParams({ ranking_mode: "recency" });
+    if (cursor) params.set("cursor", cursor);
+    const url = "https://api.fxtwitter.com/2/conversation/" + encodeURIComponent(seedId) + "?" + params.toString();
+    const { text } = await fetchCached(url, {
+      cacheKey: "fx:conversation:" + url,
+      extension: ".json",
+      refresh: options.refresh,
+      timeoutMs: 30000,
+      retries: 1,
+    });
+    let json;
+    try { json = JSON.parse(text); } catch { throw new Error("invalid FxTwitter JSON"); }
+    pages.push(json);
+    if (!json || !json.status || (json.code && json.code !== 200)) {
+      break;
+    }
+    const items = [...(json.thread || []), ...(json.replies || [])];
+    let newCount = 0;
+    for (const item of items) {
+      const itemId = String(item && item.id || "");
+      if (itemId && !seenStatusIds.has(itemId)) {
+        seenStatusIds.add(itemId);
+        newCount += 1;
+      }
+    }
+    const next = json.cursor && json.cursor.bottom ? String(json.cursor.bottom) : null;
+    if (!next || next === cursor || seenCursors.has(next)) break;
+    if (page > 0 && newCount === 0) break;
+    seenCursors.add(next);
+    cursor = next;
+    if (!Array.isArray(json.replies) || json.replies.length === 0) break;
+  }
+  return pages;
+}
+
+async function enrichFxTwitter({ tweets, ownById, externalTweets, summary, args, onProgress }) {
+  const fxSummary = { seeds: 0, conversations: 0, pages: 0, externalAdded: 0, failures: 0, errors: [] };
+  const scored = tweets
+    .filter((tweet) => !tweet.archive?.recoveredFromArchives)
+    .map((tweet) => ({
+      tweet,
+      score: (Number(tweet.metrics?.favorites) || 0) * 5
+        + (Number(tweet.metrics?.retweets) || 0) * 3
+        + (tweet.inReplyToStatusId ? 2 : 0),
+    }))
+    .sort((a, b) => b.score - a.score || String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  const seeds = new Map();
+  for (const row of scored) {
+    const tweet = row.tweet;
+    if (tweet.inReplyToStatusId) seeds.set(tweet.inReplyToStatusId, { seedId: tweet.inReplyToStatusId, rootOwnId: tweet.id, kind: "parent" });
+    else if (tweet.archive?.presentInLatest) seeds.set(tweet.id, { seedId: tweet.id, rootOwnId: tweet.id, kind: "own" });
+    if (seeds.size >= args.apiLimit) break;
+  }
+  fxSummary.seeds = seeds.size;
+  let processed = 0;
+  for (const seed of seeds.values()) {
+    processed += 1;
+    try {
+      const pages = await fetchFxConversation(seed.seedId, { maxPages: args.apiMaxPages, refresh: args.refresh });
+      fxSummary.conversations += 1;
+      fxSummary.pages += pages.length;
+      const rootThreadId = pages.find((page) => page.thread && page.thread[0])?.thread?.[0]?.id || seed.seedId;
+      const seenLocal = new Set();
+      for (const page of pages) {
+        const items = [...(page.thread || []), ...(page.replies || [])];
+        for (const status of items) {
+          if (!status || !status.id || status.type === "tombstone") continue;
+          const id = String(status.id);
+          if (seenLocal.has(id)) continue;
+          seenLocal.add(id);
+          const screenName = status.author && status.author.screen_name ? String(status.author.screen_name).toLowerCase() : "";
+          if (screenName === "balupton" || ownById.has(id)) continue;
+          const context = {
+            parentId: (status.replying_to && status.replying_to.status) || (Array.isArray(page.replies) && page.replies.includes(status) ? seed.seedId : null),
+            threadId: String(rootThreadId),
+          };
+          const record = fxStatusToExternal(status, context);
+          if (externalTweets.has(id)) {
+            const existing = externalTweets.get(id);
+            if (!existing.inReplyToStatusId && record.inReplyToStatusId) existing.inReplyToStatusId = record.inReplyToStatusId;
+            if (!existing.threadId && record.threadId) existing.threadId = record.threadId;
+            if (!existing.author?.avatar && record.author?.avatar) existing.author.avatar = record.author.avatar;
+            if (!existing.captures.some((entry) => entry.provider === "fxtwitter")) existing.captures.push(...record.captures);
+          } else {
+            externalTweets.set(id, record);
+            fxSummary.externalAdded += 1;
+          }
+        }
+      }
+    } catch (error) {
+      fxSummary.failures += 1;
+      fxSummary.errors.push("fxtwitter " + seed.seedId + ": " + error.message);
+    }
+    if (onProgress) onProgress();
+  }
+  fxSummary.errors = fxSummary.errors.slice(0, 25);
+  summary.fxtwitter = fxSummary;
+  summary.providers = ["wayback", "arquivo", "archive.today", "fxtwitter"];
 }
 
 async function main() {
@@ -593,6 +784,18 @@ async function main() {
       console.log("  processed", index + "/" + candidateKinds.size, "captures", summary.capturesFound, "external", externalTweets.size);
     }
   }
+
+  await enrichFxTwitter({
+    tweets,
+    ownById,
+    externalTweets,
+    summary,
+    args,
+    onProgress: () => {
+      summary.externalTweets = externalTweets.size;
+      saveEnrichment({ captures, recoveredOwn, externalTweets, summary });
+    },
+  });
 
   // Update existing own captures map with archive links.
   for (const tweet of tweets) {

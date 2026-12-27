@@ -72,9 +72,10 @@ Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet 
 
 ## current enrichment snapshot
 
-The committed build includes 6 public archive captures from the Wayback Machine and 18 recovered thread context tweets.
+The committed build includes 6 public archive captures from the Wayback Machine and 169 external thread context tweets from public archives and the FxTwitter v2 conversation API.
 The captures add thread replies for tweets such as the September 2014 `#bendgate` tweet.
-Public archive enrichment is best-effort: the Internet Archive wildcard index is intermittent, and the build records failures instead of inventing records.
+The FxTwitter API pass adds ancestor and reply tweets from other accounts for the top archived conversations, including the July 2018 thread at `/t/1019246283033231360`.
+Public archive enrichment is best-effort: the Internet Archive wildcard index is intermittent and many old parent tweets return 404. The build records failures instead of inventing records.
 Run `npm run enrich` with more time to extend the archive cache.
 
 ## privacy
