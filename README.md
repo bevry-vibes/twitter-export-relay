@@ -15,6 +15,7 @@ It also uses public archives such as the Wayback Machine to add missing tweets a
 - Archived media for tweet photos and videos.
 - Export snapshot timeline and aggregate charts.
 - Public JSON endpoints: `/v1/index.json` and `/v1/tweets.json`.
+- Mobile-friendly responsive layout with touch-sized controls, full-screen thread/media overlays, safe-area support, and horizontally scrollable charts.
 - Prominent historical-context notice explaining that old opinions and musings do not reflect current views.
 - Hyperlinks are deshortened to their destination URLs; unresolved dead or truncated short links remain visible with a clear "dead link" marker instead of being clickable.
 - Tweets earlier than the June 2009 cutoff at `/t/2399912342` are excluded from every public output.
