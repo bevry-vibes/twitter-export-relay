@@ -1,0 +1,1730 @@
+{
+  "generatedAt": "2026-12-27T19:38:00.176Z",
+  "profile": {
+    "id": "49753661",
+    "screenName": "balupton",
+    "name": "Benjamin Lupton",
+    "bio": "Streamer of Coda Packs, Software, Philosophy, Growth, Adventure. Each day building better systems. Founded @BevryMe. Empire or Sovereignty?",
+    "website": "https://t.co/hlvpnsuarv",
+    "location": "",
+    "avatar": "https://pbs.twimg.com/profile_images/1370734750533447684/zjKXjrEt.png",
+    "header": "https://pbs.twimg.com/profile_banners/49753661/1660838863",
+    "createdAt": "2009-06-22T20:27:41.000Z",
+    "avatarLocal": "/media/profile/49753661-zjKXjrEt.png",
+    "headerLocal": "/media/profile/49753661-1660838863.jpg"
+  },
+  "totals": {
+    "tweets": 10841,
+    "deleted": 10659,
+    "present": 182,
+    "recoveredFromArchives": 0,
+    "mediaTweets": 342,
+    "mediaItems": 424,
+    "replies": 6505,
+    "retweets": 858,
+    "quotes": 364,
+    "uniqueHashtags": 218,
+    "uniqueMentions": 2688,
+    "externalContextTweets": 18,
+    "earliest": "2009-01-25T05:30:02.000Z",
+    "latest": "2022-08-19T09:29:10.000Z",
+    "totalFavorites": 4234,
+    "totalRetweets": 1321
+  },
+  "typeCounts": {
+    "original": 3478,
+    "reply": 6505,
+    "retweet": 858,
+    "quote": 364,
+    "media": 342
+  },
+  "byYear": [
+    {
+      "year": "2009",
+      "total": 30,
+      "deleted": 30,
+      "present": 0,
+      "replies": 5,
+      "retweets": 0,
+      "quotes": 0,
+      "media": 0
+    },
+    {
+      "year": "2010",
+      "total": 302,
+      "deleted": 302,
+      "present": 0,
+      "replies": 54,
+      "retweets": 26,
+      "quotes": 0,
+      "media": 0
+    },
+    {
+      "year": "2011",
+      "total": 747,
+      "deleted": 747,
+      "present": 0,
+      "replies": 285,
+      "retweets": 85,
+      "quotes": 0,
+      "media": 1
+    },
+    {
+      "year": "2012",
+      "total": 1102,
+      "deleted": 1102,
+      "present": 0,
+      "replies": 514,
+      "retweets": 138,
+      "quotes": 0,
+      "media": 8
+    },
+    {
+      "year": "2013",
+      "total": 1812,
+      "deleted": 1812,
+      "present": 0,
+      "replies": 1011,
+      "retweets": 212,
+      "quotes": 3,
+      "media": 25
+    },
+    {
+      "year": "2014",
+      "total": 2020,
+      "deleted": 2020,
+      "present": 0,
+      "replies": 1330,
+      "retweets": 173,
+      "quotes": 18,
+      "media": 46
+    },
+    {
+      "year": "2015",
+      "total": 605,
+      "deleted": 605,
+      "present": 0,
+      "replies": 399,
+      "retweets": 72,
+      "quotes": 4,
+      "media": 46
+    },
+    {
+      "year": "2016",
+      "total": 961,
+      "deleted": 961,
+      "present": 0,
+      "replies": 646,
+      "retweets": 37,
+      "quotes": 82,
+      "media": 52
+    },
+    {
+      "year": "2017",
+      "total": 598,
+      "deleted": 598,
+      "present": 0,
+      "replies": 390,
+      "retweets": 16,
+      "quotes": 43,
+      "media": 43
+    },
+    {
+      "year": "2018",
+      "total": 759,
+      "deleted": 759,
+      "present": 0,
+      "replies": 520,
+      "retweets": 18,
+      "quotes": 65,
+      "media": 41
+    },
+    {
+      "year": "2019",
+      "total": 1437,
+      "deleted": 1437,
+      "present": 0,
+      "replies": 1030,
+      "retweets": 69,
+      "quotes": 121,
+      "media": 50
+    },
+    {
+      "year": "2020",
+      "total": 278,
+      "deleted": 278,
+      "present": 0,
+      "replies": 179,
+      "retweets": 11,
+      "quotes": 19,
+      "media": 17
+    },
+    {
+      "year": "2021",
+      "total": 3,
+      "deleted": 2,
+      "present": 1,
+      "replies": 0,
+      "retweets": 0,
+      "quotes": 0,
+      "media": 0
+    },
+    {
+      "year": "2022",
+      "total": 187,
+      "deleted": 6,
+      "present": 181,
+      "replies": 142,
+      "retweets": 1,
+      "quotes": 9,
+      "media": 13
+    }
+  ],
+  "byMonth": [
+    {
+      "month": "2009-01",
+      "total": 5,
+      "deleted": 5,
+      "present": 0
+    },
+    {
+      "month": "2009-02",
+      "total": 5,
+      "deleted": 5,
+      "present": 0
+    },
+    {
+      "month": "2009-03",
+      "total": 10,
+      "deleted": 10,
+      "present": 0
+    },
+    {
+      "month": "2009-04",
+      "total": 2,
+      "deleted": 2,
+      "present": 0
+    },
+    {
+      "month": "2009-06",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2009-07",
+      "total": 1,
+      "deleted": 1,
+      "present": 0
+    },
+    {
+      "month": "2009-10",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2009-11",
+      "total": 1,
+      "deleted": 1,
+      "present": 0
+    },
+    {
+      "month": "2010-02",
+      "total": 6,
+      "deleted": 6,
+      "present": 0
+    },
+    {
+      "month": "2010-05",
+      "total": 6,
+      "deleted": 6,
+      "present": 0
+    },
+    {
+      "month": "2010-06",
+      "total": 34,
+      "deleted": 34,
+      "present": 0
+    },
+    {
+      "month": "2010-07",
+      "total": 41,
+      "deleted": 41,
+      "present": 0
+    },
+    {
+      "month": "2010-08",
+      "total": 25,
+      "deleted": 25,
+      "present": 0
+    },
+    {
+      "month": "2010-09",
+      "total": 58,
+      "deleted": 58,
+      "present": 0
+    },
+    {
+      "month": "2010-10",
+      "total": 45,
+      "deleted": 45,
+      "present": 0
+    },
+    {
+      "month": "2010-11",
+      "total": 11,
+      "deleted": 11,
+      "present": 0
+    },
+    {
+      "month": "2010-12",
+      "total": 76,
+      "deleted": 76,
+      "present": 0
+    },
+    {
+      "month": "2011-01",
+      "total": 39,
+      "deleted": 39,
+      "present": 0
+    },
+    {
+      "month": "2011-02",
+      "total": 62,
+      "deleted": 62,
+      "present": 0
+    },
+    {
+      "month": "2011-03",
+      "total": 105,
+      "deleted": 105,
+      "present": 0
+    },
+    {
+      "month": "2011-04",
+      "total": 71,
+      "deleted": 71,
+      "present": 0
+    },
+    {
+      "month": "2011-05",
+      "total": 59,
+      "deleted": 59,
+      "present": 0
+    },
+    {
+      "month": "2011-06",
+      "total": 41,
+      "deleted": 41,
+      "present": 0
+    },
+    {
+      "month": "2011-07",
+      "total": 53,
+      "deleted": 53,
+      "present": 0
+    },
+    {
+      "month": "2011-08",
+      "total": 83,
+      "deleted": 83,
+      "present": 0
+    },
+    {
+      "month": "2011-09",
+      "total": 71,
+      "deleted": 71,
+      "present": 0
+    },
+    {
+      "month": "2011-10",
+      "total": 92,
+      "deleted": 92,
+      "present": 0
+    },
+    {
+      "month": "2011-11",
+      "total": 45,
+      "deleted": 45,
+      "present": 0
+    },
+    {
+      "month": "2011-12",
+      "total": 26,
+      "deleted": 26,
+      "present": 0
+    },
+    {
+      "month": "2012-01",
+      "total": 54,
+      "deleted": 54,
+      "present": 0
+    },
+    {
+      "month": "2012-02",
+      "total": 87,
+      "deleted": 87,
+      "present": 0
+    },
+    {
+      "month": "2012-03",
+      "total": 49,
+      "deleted": 49,
+      "present": 0
+    },
+    {
+      "month": "2012-04",
+      "total": 102,
+      "deleted": 102,
+      "present": 0
+    },
+    {
+      "month": "2012-05",
+      "total": 99,
+      "deleted": 99,
+      "present": 0
+    },
+    {
+      "month": "2012-06",
+      "total": 113,
+      "deleted": 113,
+      "present": 0
+    },
+    {
+      "month": "2012-07",
+      "total": 115,
+      "deleted": 115,
+      "present": 0
+    },
+    {
+      "month": "2012-08",
+      "total": 123,
+      "deleted": 123,
+      "present": 0
+    },
+    {
+      "month": "2012-09",
+      "total": 112,
+      "deleted": 112,
+      "present": 0
+    },
+    {
+      "month": "2012-10",
+      "total": 74,
+      "deleted": 74,
+      "present": 0
+    },
+    {
+      "month": "2012-11",
+      "total": 82,
+      "deleted": 82,
+      "present": 0
+    },
+    {
+      "month": "2012-12",
+      "total": 92,
+      "deleted": 92,
+      "present": 0
+    },
+    {
+      "month": "2013-01",
+      "total": 95,
+      "deleted": 95,
+      "present": 0
+    },
+    {
+      "month": "2013-02",
+      "total": 45,
+      "deleted": 45,
+      "present": 0
+    },
+    {
+      "month": "2013-03",
+      "total": 161,
+      "deleted": 161,
+      "present": 0
+    },
+    {
+      "month": "2013-04",
+      "total": 60,
+      "deleted": 60,
+      "present": 0
+    },
+    {
+      "month": "2013-05",
+      "total": 55,
+      "deleted": 55,
+      "present": 0
+    },
+    {
+      "month": "2013-06",
+      "total": 151,
+      "deleted": 151,
+      "present": 0
+    },
+    {
+      "month": "2013-07",
+      "total": 139,
+      "deleted": 139,
+      "present": 0
+    },
+    {
+      "month": "2013-08",
+      "total": 196,
+      "deleted": 196,
+      "present": 0
+    },
+    {
+      "month": "2013-09",
+      "total": 218,
+      "deleted": 218,
+      "present": 0
+    },
+    {
+      "month": "2013-10",
+      "total": 258,
+      "deleted": 258,
+      "present": 0
+    },
+    {
+      "month": "2013-11",
+      "total": 165,
+      "deleted": 165,
+      "present": 0
+    },
+    {
+      "month": "2013-12",
+      "total": 269,
+      "deleted": 269,
+      "present": 0
+    },
+    {
+      "month": "2014-01",
+      "total": 202,
+      "deleted": 202,
+      "present": 0
+    },
+    {
+      "month": "2014-02",
+      "total": 401,
+      "deleted": 401,
+      "present": 0
+    },
+    {
+      "month": "2014-03",
+      "total": 300,
+      "deleted": 300,
+      "present": 0
+    },
+    {
+      "month": "2014-04",
+      "total": 142,
+      "deleted": 142,
+      "present": 0
+    },
+    {
+      "month": "2014-05",
+      "total": 177,
+      "deleted": 177,
+      "present": 0
+    },
+    {
+      "month": "2014-06",
+      "total": 209,
+      "deleted": 209,
+      "present": 0
+    },
+    {
+      "month": "2014-07",
+      "total": 190,
+      "deleted": 190,
+      "present": 0
+    },
+    {
+      "month": "2014-08",
+      "total": 110,
+      "deleted": 110,
+      "present": 0
+    },
+    {
+      "month": "2014-09",
+      "total": 83,
+      "deleted": 83,
+      "present": 0
+    },
+    {
+      "month": "2014-10",
+      "total": 82,
+      "deleted": 82,
+      "present": 0
+    },
+    {
+      "month": "2014-11",
+      "total": 79,
+      "deleted": 79,
+      "present": 0
+    },
+    {
+      "month": "2014-12",
+      "total": 45,
+      "deleted": 45,
+      "present": 0
+    },
+    {
+      "month": "2015-01",
+      "total": 69,
+      "deleted": 69,
+      "present": 0
+    },
+    {
+      "month": "2015-02",
+      "total": 49,
+      "deleted": 49,
+      "present": 0
+    },
+    {
+      "month": "2015-03",
+      "total": 92,
+      "deleted": 92,
+      "present": 0
+    },
+    {
+      "month": "2015-04",
+      "total": 41,
+      "deleted": 41,
+      "present": 0
+    },
+    {
+      "month": "2015-05",
+      "total": 20,
+      "deleted": 20,
+      "present": 0
+    },
+    {
+      "month": "2015-06",
+      "total": 10,
+      "deleted": 10,
+      "present": 0
+    },
+    {
+      "month": "2015-07",
+      "total": 80,
+      "deleted": 80,
+      "present": 0
+    },
+    {
+      "month": "2015-08",
+      "total": 63,
+      "deleted": 63,
+      "present": 0
+    },
+    {
+      "month": "2015-09",
+      "total": 41,
+      "deleted": 41,
+      "present": 0
+    },
+    {
+      "month": "2015-10",
+      "total": 58,
+      "deleted": 58,
+      "present": 0
+    },
+    {
+      "month": "2015-11",
+      "total": 61,
+      "deleted": 61,
+      "present": 0
+    },
+    {
+      "month": "2015-12",
+      "total": 21,
+      "deleted": 21,
+      "present": 0
+    },
+    {
+      "month": "2016-01",
+      "total": 51,
+      "deleted": 51,
+      "present": 0
+    },
+    {
+      "month": "2016-02",
+      "total": 120,
+      "deleted": 120,
+      "present": 0
+    },
+    {
+      "month": "2016-03",
+      "total": 215,
+      "deleted": 215,
+      "present": 0
+    },
+    {
+      "month": "2016-04",
+      "total": 60,
+      "deleted": 60,
+      "present": 0
+    },
+    {
+      "month": "2016-05",
+      "total": 37,
+      "deleted": 37,
+      "present": 0
+    },
+    {
+      "month": "2016-06",
+      "total": 25,
+      "deleted": 25,
+      "present": 0
+    },
+    {
+      "month": "2016-07",
+      "total": 56,
+      "deleted": 56,
+      "present": 0
+    },
+    {
+      "month": "2016-08",
+      "total": 63,
+      "deleted": 63,
+      "present": 0
+    },
+    {
+      "month": "2016-09",
+      "total": 76,
+      "deleted": 76,
+      "present": 0
+    },
+    {
+      "month": "2016-10",
+      "total": 138,
+      "deleted": 138,
+      "present": 0
+    },
+    {
+      "month": "2016-11",
+      "total": 112,
+      "deleted": 112,
+      "present": 0
+    },
+    {
+      "month": "2016-12",
+      "total": 8,
+      "deleted": 8,
+      "present": 0
+    },
+    {
+      "month": "2017-01",
+      "total": 60,
+      "deleted": 60,
+      "present": 0
+    },
+    {
+      "month": "2017-02",
+      "total": 58,
+      "deleted": 58,
+      "present": 0
+    },
+    {
+      "month": "2017-03",
+      "total": 80,
+      "deleted": 80,
+      "present": 0
+    },
+    {
+      "month": "2017-04",
+      "total": 50,
+      "deleted": 50,
+      "present": 0
+    },
+    {
+      "month": "2017-05",
+      "total": 14,
+      "deleted": 14,
+      "present": 0
+    },
+    {
+      "month": "2017-06",
+      "total": 25,
+      "deleted": 25,
+      "present": 0
+    },
+    {
+      "month": "2017-07",
+      "total": 23,
+      "deleted": 23,
+      "present": 0
+    },
+    {
+      "month": "2017-08",
+      "total": 66,
+      "deleted": 66,
+      "present": 0
+    },
+    {
+      "month": "2017-09",
+      "total": 98,
+      "deleted": 98,
+      "present": 0
+    },
+    {
+      "month": "2017-10",
+      "total": 48,
+      "deleted": 48,
+      "present": 0
+    },
+    {
+      "month": "2017-11",
+      "total": 50,
+      "deleted": 50,
+      "present": 0
+    },
+    {
+      "month": "2017-12",
+      "total": 26,
+      "deleted": 26,
+      "present": 0
+    },
+    {
+      "month": "2018-01",
+      "total": 24,
+      "deleted": 24,
+      "present": 0
+    },
+    {
+      "month": "2018-02",
+      "total": 46,
+      "deleted": 46,
+      "present": 0
+    },
+    {
+      "month": "2018-03",
+      "total": 43,
+      "deleted": 43,
+      "present": 0
+    },
+    {
+      "month": "2018-04",
+      "total": 67,
+      "deleted": 67,
+      "present": 0
+    },
+    {
+      "month": "2018-05",
+      "total": 6,
+      "deleted": 6,
+      "present": 0
+    },
+    {
+      "month": "2018-06",
+      "total": 36,
+      "deleted": 36,
+      "present": 0
+    },
+    {
+      "month": "2018-07",
+      "total": 79,
+      "deleted": 79,
+      "present": 0
+    },
+    {
+      "month": "2018-08",
+      "total": 170,
+      "deleted": 170,
+      "present": 0
+    },
+    {
+      "month": "2018-09",
+      "total": 62,
+      "deleted": 62,
+      "present": 0
+    },
+    {
+      "month": "2018-10",
+      "total": 82,
+      "deleted": 82,
+      "present": 0
+    },
+    {
+      "month": "2018-11",
+      "total": 103,
+      "deleted": 103,
+      "present": 0
+    },
+    {
+      "month": "2018-12",
+      "total": 41,
+      "deleted": 41,
+      "present": 0
+    },
+    {
+      "month": "2019-01",
+      "total": 178,
+      "deleted": 178,
+      "present": 0
+    },
+    {
+      "month": "2019-02",
+      "total": 113,
+      "deleted": 113,
+      "present": 0
+    },
+    {
+      "month": "2019-03",
+      "total": 141,
+      "deleted": 141,
+      "present": 0
+    },
+    {
+      "month": "2019-04",
+      "total": 141,
+      "deleted": 141,
+      "present": 0
+    },
+    {
+      "month": "2019-05",
+      "total": 50,
+      "deleted": 50,
+      "present": 0
+    },
+    {
+      "month": "2019-06",
+      "total": 95,
+      "deleted": 95,
+      "present": 0
+    },
+    {
+      "month": "2019-07",
+      "total": 173,
+      "deleted": 173,
+      "present": 0
+    },
+    {
+      "month": "2019-08",
+      "total": 136,
+      "deleted": 136,
+      "present": 0
+    },
+    {
+      "month": "2019-09",
+      "total": 167,
+      "deleted": 167,
+      "present": 0
+    },
+    {
+      "month": "2019-10",
+      "total": 109,
+      "deleted": 109,
+      "present": 0
+    },
+    {
+      "month": "2019-11",
+      "total": 102,
+      "deleted": 102,
+      "present": 0
+    },
+    {
+      "month": "2019-12",
+      "total": 32,
+      "deleted": 32,
+      "present": 0
+    },
+    {
+      "month": "2020-01",
+      "total": 61,
+      "deleted": 61,
+      "present": 0
+    },
+    {
+      "month": "2020-02",
+      "total": 24,
+      "deleted": 24,
+      "present": 0
+    },
+    {
+      "month": "2020-03",
+      "total": 14,
+      "deleted": 14,
+      "present": 0
+    },
+    {
+      "month": "2020-04",
+      "total": 32,
+      "deleted": 32,
+      "present": 0
+    },
+    {
+      "month": "2020-05",
+      "total": 32,
+      "deleted": 32,
+      "present": 0
+    },
+    {
+      "month": "2020-06",
+      "total": 40,
+      "deleted": 40,
+      "present": 0
+    },
+    {
+      "month": "2020-07",
+      "total": 6,
+      "deleted": 6,
+      "present": 0
+    },
+    {
+      "month": "2020-11",
+      "total": 68,
+      "deleted": 68,
+      "present": 0
+    },
+    {
+      "month": "2020-12",
+      "total": 1,
+      "deleted": 1,
+      "present": 0
+    },
+    {
+      "month": "2021-01",
+      "total": 2,
+      "deleted": 2,
+      "present": 0
+    },
+    {
+      "month": "2021-12",
+      "total": 1,
+      "deleted": 0,
+      "present": 1
+    },
+    {
+      "month": "2022-01",
+      "total": 3,
+      "deleted": 0,
+      "present": 3
+    },
+    {
+      "month": "2022-02",
+      "total": 8,
+      "deleted": 0,
+      "present": 8
+    },
+    {
+      "month": "2022-03",
+      "total": 72,
+      "deleted": 0,
+      "present": 72
+    },
+    {
+      "month": "2022-04",
+      "total": 12,
+      "deleted": 0,
+      "present": 12
+    },
+    {
+      "month": "2022-05",
+      "total": 51,
+      "deleted": 0,
+      "present": 51
+    },
+    {
+      "month": "2022-06",
+      "total": 10,
+      "deleted": 0,
+      "present": 10
+    },
+    {
+      "month": "2022-07",
+      "total": 6,
+      "deleted": 0,
+      "present": 6
+    },
+    {
+      "month": "2022-08",
+      "total": 25,
+      "deleted": 6,
+      "present": 19
+    }
+  ],
+  "topHashtags": [
+    {
+      "tag": "NodeInteractive",
+      "count": 16,
+      "deletedCount": 16
+    },
+    {
+      "tag": "aedc",
+      "count": 14,
+      "deletedCount": 14
+    },
+    {
+      "tag": "nodejs",
+      "count": 12,
+      "deletedCount": 7
+    },
+    {
+      "tag": "javascript",
+      "count": 9,
+      "deletedCount": 4
+    },
+    {
+      "tag": "sydjs",
+      "count": 9,
+      "deletedCount": 9
+    },
+    {
+      "tag": "AppleLive",
+      "count": 6,
+      "deletedCount": 6
+    },
+    {
+      "tag": "docpad",
+      "count": 6,
+      "deletedCount": 6
+    },
+    {
+      "tag": "nodeninjas",
+      "count": 6,
+      "deletedCount": 6
+    },
+    {
+      "tag": "programming",
+      "count": 6,
+      "deletedCount": 1
+    },
+    {
+      "tag": "software",
+      "count": 6,
+      "deletedCount": 1
+    },
+    {
+      "tag": "webdev",
+      "count": 6,
+      "deletedCount": 1
+    },
+    {
+      "tag": "bash",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "deno",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "dev",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "development",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "live",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "livecoders",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "livecoding",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "livestream",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "softwaredev",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "streaming",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "supportsmallstreamers",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "twitch",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "typescript",
+      "count": 5,
+      "deletedCount": 0
+    },
+    {
+      "tag": "html5",
+      "count": 4,
+      "deletedCount": 4
+    },
+    {
+      "tag": "moneyless",
+      "count": 4,
+      "deletedCount": 4
+    },
+    {
+      "tag": "QOD",
+      "count": 4,
+      "deletedCount": 4
+    },
+    {
+      "tag": "trending",
+      "count": 4,
+      "deletedCount": 4
+    },
+    {
+      "tag": "wwdc",
+      "count": 4,
+      "deletedCount": 4
+    },
+    {
+      "tag": "Anarchapulco",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "askmdn",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "campjs",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "codapacks",
+      "count": 3,
+      "deletedCount": 0
+    },
+    {
+      "tag": "CoffeeScript",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "iPhone4",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "iTunes",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "node",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "SOMeetup",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "SoundCloud",
+      "count": 3,
+      "deletedCount": 3
+    },
+    {
+      "tag": "wealthpro",
+      "count": 3,
+      "deletedCount": 3
+    }
+  ],
+  "topMentions": [
+    {
+      "screenName": "WriterJohnBuck",
+      "count": 263,
+      "deletedCount": 263
+    },
+    {
+      "screenName": "KasperTidemann",
+      "count": 231,
+      "deletedCount": 231
+    },
+    {
+      "screenName": "balupton",
+      "count": 169,
+      "deletedCount": 169
+    },
+    {
+      "screenName": "BevryMe",
+      "count": 151,
+      "deletedCount": 148
+    },
+    {
+      "screenName": "DocPad",
+      "count": 146,
+      "deletedCount": 146
+    },
+    {
+      "screenName": "JeWe37",
+      "count": 124,
+      "deletedCount": 124
+    },
+    {
+      "screenName": "DamonOehlman",
+      "count": 84,
+      "deletedCount": 84
+    },
+    {
+      "screenName": "rvagg",
+      "count": 81,
+      "deletedCount": 81
+    },
+    {
+      "screenName": "persdevquotes",
+      "count": 72,
+      "deletedCount": 72
+    },
+    {
+      "screenName": "jordanbpeterson",
+      "count": 64,
+      "deletedCount": 64
+    },
+    {
+      "screenName": "rstacruz",
+      "count": 60,
+      "deletedCount": 60
+    },
+    {
+      "screenName": "izs",
+      "count": 58,
+      "deletedCount": 58
+    },
+    {
+      "screenName": "romainprieto",
+      "count": 55,
+      "deletedCount": 55
+    },
+    {
+      "screenName": "Gittip",
+      "count": 52,
+      "deletedCount": 52
+    },
+    {
+      "screenName": "inventur_es",
+      "count": 51,
+      "deletedCount": 51
+    },
+    {
+      "screenName": "mariovisic",
+      "count": 51,
+      "deletedCount": 51
+    },
+    {
+      "screenName": "slace",
+      "count": 50,
+      "deletedCount": 50
+    },
+    {
+      "screenName": "whit537",
+      "count": 50,
+      "deletedCount": 50
+    },
+    {
+      "screenName": "rasagy",
+      "count": 48,
+      "deletedCount": 48
+    },
+    {
+      "screenName": "YouTube",
+      "count": 48,
+      "deletedCount": 48
+    },
+    {
+      "screenName": "github",
+      "count": 47,
+      "deletedCount": 47
+    },
+    {
+      "screenName": "ruxton",
+      "count": 47,
+      "deletedCount": 47
+    },
+    {
+      "screenName": "serapath",
+      "count": 47,
+      "deletedCount": 47
+    },
+    {
+      "screenName": "m_gol",
+      "count": 44,
+      "deletedCount": 44
+    },
+    {
+      "screenName": "markjaquith",
+      "count": 42,
+      "deletedCount": 42
+    },
+    {
+      "screenName": "harisibrahimkv",
+      "count": 40,
+      "deletedCount": 40
+    },
+    {
+      "screenName": "jedgar",
+      "count": 39,
+      "deletedCount": 39
+    },
+    {
+      "screenName": "JedWatson",
+      "count": 39,
+      "deletedCount": 39
+    },
+    {
+      "screenName": "jackerhack",
+      "count": 38,
+      "deletedCount": 38
+    },
+    {
+      "screenName": "alexkaare",
+      "count": 35,
+      "deletedCount": 35
+    },
+    {
+      "screenName": "JustMaier",
+      "count": 35,
+      "deletedCount": 35
+    },
+    {
+      "screenName": "patconnolly",
+      "count": 35,
+      "deletedCount": 35
+    },
+    {
+      "screenName": "sqwiggle",
+      "count": 35,
+      "deletedCount": 35
+    },
+    {
+      "screenName": "nodejs",
+      "count": 33,
+      "deletedCount": 33
+    },
+    {
+      "screenName": "tjholowaychuk",
+      "count": 33,
+      "deletedCount": 33
+    },
+    {
+      "screenName": "mmilo",
+      "count": 32,
+      "deletedCount": 32
+    },
+    {
+      "screenName": "npmjs",
+      "count": 31,
+      "deletedCount": 31
+    },
+    {
+      "screenName": "3rdEden",
+      "count": 29,
+      "deletedCount": 29
+    },
+    {
+      "screenName": "StartupHostel",
+      "count": 29,
+      "deletedCount": 29
+    },
+    {
+      "screenName": "dhh",
+      "count": 28,
+      "deletedCount": 28
+    }
+  ],
+  "topDomains": [
+    {
+      "domain": "twitter.com",
+      "count": 389
+    },
+    {
+      "domain": "j.mp",
+      "count": 358
+    },
+    {
+      "domain": "github.com",
+      "count": 348
+    },
+    {
+      "domain": "youtu.be",
+      "count": 156
+    },
+    {
+      "domain": "youtube.com",
+      "count": 116
+    },
+    {
+      "domain": "balupton.com",
+      "count": 109
+    },
+    {
+      "domain": "vimeo.com",
+      "count": 82
+    },
+    {
+      "domain": "d.pr",
+      "count": 63
+    },
+    {
+      "domain": "medium.com",
+      "count": 56
+    },
+    {
+      "domain": "bit.ly",
+      "count": 49
+    },
+    {
+      "domain": "en.wikipedia.org",
+      "count": 49
+    },
+    {
+      "domain": "gist.github.com",
+      "count": 46
+    },
+    {
+      "domain": "bevry.me",
+      "count": 37
+    },
+    {
+      "domain": "discuss.bevry.me",
+      "count": 34
+    },
+    {
+      "domain": "pscp.tv",
+      "count": 24
+    },
+    {
+      "domain": "amzn.asia",
+      "count": 20
+    },
+    {
+      "domain": "open.spotify.com",
+      "count": 20
+    },
+    {
+      "domain": "dropbox.com",
+      "count": 17
+    },
+    {
+      "domain": "editions.bevry.me",
+      "count": 17
+    },
+    {
+      "domain": "goodreads.com",
+      "count": 17
+    },
+    {
+      "domain": "imdb.com",
+      "count": 15
+    },
+    {
+      "domain": "stackoverflow.com",
+      "count": 14
+    },
+    {
+      "domain": "gittip.com",
+      "count": 11
+    },
+    {
+      "domain": "npmjs.com",
+      "count": 11
+    },
+    {
+      "domain": "twitch.tv",
+      "count": 11
+    },
+    {
+      "domain": "chill.com",
+      "count": 10
+    },
+    {
+      "domain": "link.medium.com",
+      "count": 10
+    },
+    {
+      "domain": "soundcloud.com",
+      "count": 10
+    },
+    {
+      "domain": "balupton.tumblr.com",
+      "count": 9
+    },
+    {
+      "domain": "cf.textile.io",
+      "count": 9
+    }
+  ],
+  "exports": [
+    {
+      "id": "2016-08-03",
+      "label": "2016-08-03",
+      "date": "2016-08-03T01:49:22.000Z",
+      "sourceFile": "49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip",
+      "duplicateFiles": [
+        "49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip",
+        "2021-07-19 - 49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip"
+      ],
+      "tweetCount": 7160,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 7160,
+      "removedSincePrevious": 0,
+      "mediaFiles": 0,
+      "format": "Grailbird"
+    },
+    {
+      "id": "2016-11-24",
+      "label": "2016-11-24",
+      "date": "2016-11-24T07:20:10.000Z",
+      "sourceFile": "twitter export.zip",
+      "duplicateFiles": [
+        "twitter export.zip",
+        "2021-07-19 - twitter export.zip"
+      ],
+      "tweetCount": 7536,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 380,
+      "removedSincePrevious": 4,
+      "mediaFiles": 0,
+      "format": "Grailbird"
+    },
+    {
+      "id": "2018-08-12",
+      "label": "2018-08-12",
+      "date": "2018-08-12T00:00:00.000Z",
+      "sourceFile": "twitter-2018-08-12-e14f5045f0c3424a7266eb1f6c4adece9957053b40f51e10fcf7713efcfddff9.zip",
+      "duplicateFiles": [
+        "twitter-2018-08-12-e14f5045f0c3424a7266eb1f6c4adece9957053b40f51e10fcf7713efcfddff9.zip"
+      ],
+      "tweetCount": 22,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 22,
+      "removedSincePrevious": 7536,
+      "mediaFiles": 0,
+      "format": "YTD"
+    },
+    {
+      "id": "2020-07-08",
+      "label": "2020-07-08",
+      "date": "2020-07-08T00:00:00.000Z",
+      "sourceFile": "twitter-2020-07-08-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
+      "duplicateFiles": [
+        "twitter-2020-07-08-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
+      ],
+      "tweetCount": 10488,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 10488,
+      "removedSincePrevious": 22,
+      "mediaFiles": 361,
+      "format": "YTD"
+    },
+    {
+      "id": "2020-11-19",
+      "label": "2020-11-19",
+      "date": "2020-11-19T00:00:00.000Z",
+      "sourceFile": "twitter-2020-11-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
+      "duplicateFiles": [
+        "twitter-2020-11-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
+      ],
+      "tweetCount": 4148,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 70,
+      "removedSincePrevious": 6410,
+      "mediaFiles": 26,
+      "format": "YTD"
+    },
+    {
+      "id": "2021-01-04",
+      "label": "2021-01-04",
+      "date": "2021-01-04T00:00:00.000Z",
+      "sourceFile": "twitter-2021-01-04-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
+      "duplicateFiles": [
+        "twitter-2021-01-04-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
+      ],
+      "tweetCount": 4080,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 4,
+      "removedSincePrevious": 72,
+      "mediaFiles": 24,
+      "format": "YTD"
+    },
+    {
+      "id": "2022-08-19",
+      "label": "2022-08-19",
+      "date": "2022-08-19T00:00:00.000Z",
+      "sourceFile": "twitter-2022-08-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
+      "duplicateFiles": [
+        "twitter-2022-08-19-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip"
+      ],
+      "tweetCount": 182,
+      "explicitDeletedCount": 6,
+      "addedSincePrevious": 182,
+      "removedSincePrevious": 4080,
+      "mediaFiles": 21,
+      "format": "YTD"
+    }
+  ],
+  "enrichment": {
+    "applied": true,
+    "recoveredTweets": 0,
+    "externalTweets": 18,
+    "summary": {
+      "generatedAt": "2026-12-27T19:30:44.948Z",
+      "providers": [
+        "wayback",
+        "arquivo",
+        "archive.today"
+      ],
+      "candidates": 50,
+      "queried": 25,
+      "capturesFound": 6,
+      "pagesFetched": 6,
+      "pagesParsed": 6,
+      "ownRecovered": 0,
+      "externalTweets": 18,
+      "failures": 0,
+      "errors": [],
+      "wildcard": {
+        "status": "skipped",
+        "captures": 0
+      },
+      "archiveToday": {
+        "status": "not-attempted"
+      },
+      "note": "Public archive records add missing tweets and thread replies only when an archived page contains them. No tweet text is guessed."
+    }
+  },
+  "privacy": {
+    "dmsExcluded": true,
+    "note": "Direct messages, email addresses, phone numbers, IP addresses, and tokens are excluded from this archive."
+  },
+  "media": {
+    "files": 383,
+    "bytes": 82020766,
+    "profileFiles": 5,
+    "label": "Archived tweet media from the export zips"
+  },
+  "sourceNote": "Built from local Twitter exports. Direct messages are excluded. Public archive records add missing tweets and thread context only when available.",
+  "endpoints": {
+    "index": "/v1/index.json",
+    "tweets": "/v1/tweets.json",
+    "externalTweets": "/v1/external-tweets.json"
+  }
+}

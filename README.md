@@ -1,0 +1,101 @@
+# twitter-export-relay
+
+Public tweet archive for [Benjamin Lupton](https://balupton.com) at <https://twitter.balupton.com/>.
+
+The site browses historical Twitter exports of `@balupton`, including tweets that later disappeared from newer exports.
+The site excludes direct messages.
+It also uses public archives such as the Wayback Machine to add missing tweets and thread context where records exist.
+
+## features
+
+- Complete merged timeline across all local Twitter exports.
+- Deleted tweet badges and export coverage records.
+- Search, year and type filters, deleted filter, sorting, and media filters.
+- Twitter-style thread view with reply chains, quotes, retweets, and archived thread context.
+- Archived media for tweet photos and videos.
+- Export snapshot timeline and aggregate charts.
+- Public JSON endpoints: `/v1/index.json` and `/v1/tweets.json`.
+- Static website on a Cloudflare Worker with custom domain `twitter.balupton.com`.
+
+## local sources
+
+The default export search paths are:
+
+- `/Volumes/Faro/Documents/Archive/Twitter`
+- `/Volumes/Faro/Documents2/Twitter`
+
+Pass more paths with `TWITTER_EXPORT_DIRS` or `--exports`.
+
+The build ignores direct message files.
+It copies only tweet media and selected public profile media.
+
+## export inventory
+
+| snapshot | format | tweets | media files | note |
+| --- | --- | --- | --- | --- |
+| 2016-08-03 | Grailbird | 7,160 | 0 | earliest local snapshot; two duplicate copies exist |
+| 2016-11-24 | Grailbird | 7,536 | 0 | later 2016 snapshot; two duplicate copies exist |
+| 2018-08-12 | YTD | 22 | 0 | old tweets from early 2009 missing from the 2016 snapshots |
+| 2020-07-08 | YTD | 10,488 | 361 | contains many tweets later deleted before 2020-11-19 |
+| 2020-11-19 | YTD | 4,148 | 26 | 6,410 tweets from the July snapshot are absent |
+| 2021-01-04 | YTD | 4,080 | 24 | small changes from the November snapshot |
+| 2022-08-19 | YTD | 182 | 21 | newest local export; includes 6 explicit deletion records |
+
+Merged archive result: 10,841 unique tweets, 10,659 marked deleted, 182 present in the newest export.
+The 2020-07 archive preserves 383 tweet media files (78.2 MB) plus public profile media.
+
+The auto-delete project is the Twitter pack in [bevry/coda-packs](https://github.com/bevry/coda-packs) at `packs/twitter`.
+It contains `TweetsByActiveUser`, `SendTweet`, and `DeleteTweetById`.
+The local repository has no archived tweet rows from a Coda document.
+The local export zips are the authoritative local record.
+
+## commands
+
+```sh
+npm install
+npm run build          # parse local exports into public/data and public/media
+npm run enrich         # query public archives for missing tweets and thread context
+npm run sync           # build then enrich
+npm test               # parser, snapshot, and Worker tests
+npm run dev            # local Wrangler dev server
+npm run deploy         # deploy to Cloudflare Workers
+```
+
+## data model
+
+- `public/data/index.json`: profile, exports, stats, charts, taxonomy, and enrichment summary.
+- `public/data/tweets.json`: normalized tweets owned by `@balupton`.
+- `public/media/`: archived tweet media from the exports.
+- `data/enrichment.json`: cached public-archive records and source metadata.
+
+Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet links, metrics, export coverage, deleted state, and public archive source links.
+
+## current enrichment snapshot
+
+The committed build includes 6 public archive captures from the Wayback Machine and 18 recovered thread context tweets.
+The captures add thread replies for tweets such as the September 2014 `#bendgate` tweet.
+Public archive enrichment is best-effort: the Internet Archive wildcard index is intermittent, and the build records failures instead of inventing records.
+Run `npm run enrich` with more time to extend the archive cache.
+
+## privacy
+
+- Direct messages are never read or stored.
+- Account email addresses, phone numbers, IP addresses, and tokens are never stored.
+- Only public profile fields and public tweet content are exported.
+- Missing tweets are added only when a public archive page provides the record.
+
+## license
+
+<!-- LICENSE/ -->
+
+## License
+
+Unless stated otherwise all works are:
+
+- Copyright &copy; [Benjamin Lupton](https://balupton.com)
+
+and licensed under:
+
+- [Reciprocal Public License 1.5](http://spdx.org/licenses/RPL-1.5.html)
+
+<!-- /LICENSE -->

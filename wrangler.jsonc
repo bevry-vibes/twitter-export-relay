@@ -1,0 +1,19 @@
+{
+  // twitter-export-relay — public tweet archive for Benjamin Lupton at twitter.balupton.com.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "twitter-export-relay",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "twitter.balupton.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  }
+}

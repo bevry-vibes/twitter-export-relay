@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benjamin Lupton's Twitter archive — @balupton tweets, deleted and preserved</title>
+  <meta name="description" content="A public archive of @balupton tweets recovered from historical Twitter exports, including deleted tweets. Direct messages are excluded. Threads and context are reconstructed from public archives where available.">
+  <meta property="og:title" content="Benjamin Lupton's Twitter archive">
+  <meta property="og:description" content="Browse @balupton tweets from historical Twitter exports, including deleted tweets. No direct messages.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://twitter.balupton.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=0.1.0">
+</head>
+<body>
+  <a class="skip-link" href="#browse">Skip to tweets</a>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="Twitter archive home">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span><strong>twitter archive</strong><small>@balupton</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#stats">Stats</a>
+        <a href="#browse">Tweets</a>
+        <a href="#exports">Exports</a>
+        <a href="#about">About</a>
+        <a href="https://github.com/bevry-vibes/twitter-export-relay" target="_blank" rel="noreferrer">Source</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Twitter exports · @balupton · public record</p>
+          <div class="profile-line">
+            <img id="profile-avatar" class="avatar" src="/favicon.svg" alt="" width="56" height="56" referrerpolicy="no-referrer">
+            <div>
+              <h1 id="profile-name">Benjamin Lupton's Twitter archive</h1>
+              <p class="profile-handle"><a id="profile-link" href="https://twitter.com/balupton" target="_blank" rel="noreferrer">@balupton</a> · <span id="profile-created">joined June 2009</span></p>
+            </div>
+          </div>
+          <p class="lede" id="profile-bio">Loading archive metadata…</p>
+          <p class="hero-note">This archive merges every historical Twitter export found on the archive drive. It includes tweets missing from the newest export. Direct messages are excluded.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#browse">Browse tweets</a>
+            <button type="button" class="button secondary" id="show-deleted-button">Show deleted only</button>
+            <a class="button ghost" href="/v1/index.json" target="_blank" rel="noreferrer">Archive JSON</a>
+          </div>
+        </div>
+        <div class="hero-panel" aria-label="Archive totals">
+          <div class="hero-stat"><span>All archived tweets</span><strong id="stat-tweets">—</strong><em id="stat-range">—</em></div>
+          <div class="hero-stat"><span>Deleted tweets preserved</span><strong id="stat-deleted">—</strong><em id="stat-deleted-note">absent from newest export</em></div>
+          <div class="hero-stat"><span>Export snapshots merged</span><strong id="stat-exports">—</strong><em id="stat-exports-note">2016–2022</em></div>
+          <div class="hero-stat"><span>Archived media</span><strong id="stat-media">—</strong><em id="stat-media-note">photos and videos</em></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="stats">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">The record</p>
+          <h2>Deleted tweets, export coverage, and conversation shape.</h2>
+          <p>Charts use only the recorded export data. Click a year to filter the timeline.</p>
+        </div>
+        <div class="stats-grid">
+          <article class="panel chart-panel">
+            <div class="panel-head"><div><p class="card-kicker">Timeline</p><h3>Tweets per year</h3></div><div class="legend"><span class="legend-deleted">Deleted</span><span class="legend-present">Present in newest export</span></div></div>
+            <div id="year-chart" class="chart-wrap"><p class="muted small">Loading chart…</p></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><p class="card-kicker">Preservation</p><h3>Export snapshots</h3></div></div>
+            <div id="export-chart" class="export-list"><p class="muted small">Loading exports…</p></div>
+          </article>
+        </div>
+        <div class="stats-grid three">
+          <article class="panel"><p class="card-kicker">Hashtags</p><h3>Top hashtags</h3><div id="top-hashtags" class="tag-list"></div></article>
+          <article class="panel"><p class="card-kicker">Mentions</p><h3>Top mentions</h3><div id="top-mentions" class="tag-list"></div></article>
+          <article class="panel"><p class="card-kicker">Links</p><h3>Top domains</h3><div id="top-domains" class="tag-list"></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="browse">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Browse</p>
+          <h2>Every archived tweet, searchable.</h2>
+          <p>Search text, filter by year or status, and open any tweet to inspect its thread and archive sources. Deleted tweets are included. Direct messages are not.</p>
+        </div>
+        <div class="browse-shell" id="browse-shell">
+          <div class="toolbar">
+            <label class="search-field" for="search-input">Search tweets
+              <input id="search-input" type="search" placeholder="Search words, #hashtags, @mentions…" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="filters">
+              <label>Year <select id="filter-year"><option value="all">All years</option></select></label>
+              <label>Status <select id="filter-status">
+                <option value="all">All tweets</option>
+                <option value="deleted">Deleted only</option>
+                <option value="present">Present in newest export</option>
+                <option value="recovered">Recovered from public archives</option>
+              </select></label>
+              <label>Type <select id="filter-type">
+                <option value="all">All types</option>
+                <option value="original">Originals</option>
+                <option value="reply">Replies</option>
+                <option value="retweet">Retweets</option>
+                <option value="quote">Quotes / references</option>
+                <option value="media">With media</option>
+              </select></label>
+              <label>Sort <select id="filter-sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="favorites">Most liked</option>
+                <option value="retweets">Most retweeted</option>
+              </select></label>
+            </div>
+          </div>
+          <div class="active-filters" id="active-filters"></div>
+          <div class="results-head"><span id="result-count" class="dataset-count" aria-live="polite">Loading tweets…</span><button type="button" class="link-button" id="clear-filters" hidden>Clear filters</button></div>
+          <div id="tweet-list" class="tweet-list"><p class="muted">Loading tweets…</p></div>
+          <div class="load-more-wrap"><button type="button" class="button secondary" id="load-more" hidden>Load more tweets</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="exports">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Sources</p>
+          <h2>Export snapshots merged into this archive.</h2>
+          <p>Each snapshot preserves what existed at that date. Counts show additions and removals between snapshots. Duplicate zip files are listed once per unique snapshot.</p>
+        </div>
+        <div id="exports-detail" class="export-detail-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">About the archive</p>
+          <h2>Deleted tweets kept for the public record.</h2>
+          <p>Tweets were deleted after disagreement with platform terms of service and shadowbanning. This archive keeps the tweets and media that the exports preserve. Newer missing records come only from public archives.</p>
+        </div>
+        <div class="docs-grid">
+          <article class="panel">
+            <h3>Privacy boundary</h3>
+            <p class="muted small">Direct messages are never read, stored, or served. Account email addresses, phone numbers, IP addresses, and tokens are excluded. Only public tweet content, public profile fields, and tweet media are present.</p>
+            <ul class="source-list">
+              <li>No DM files are opened by the build.</li>
+              <li>No private account fields are exported.</li>
+              <li>Tweet text is never generated or guessed.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Public archive enrichment</h3>
+            <p class="muted small" id="enrichment-note">Loading enrichment summary…</p>
+            <ul class="source-list">
+              <li>Wayback Machine captures of legacy tweet pages add thread replies and missing tweets.</li>
+              <li>Arquivo.pt provides an independent capture index and playback source.</li>
+              <li>Archive.today is a fallback source.</li>
+            </ul>
+          </article>
+          <article class="panel">
+            <h3>Data endpoints</h3>
+            <ul class="source-list">
+              <li><a href="/v1/index.json">/v1/index.json</a> — totals, exports, profile, charts, and enrichment summary</li>
+              <li><a href="/v1/tweets.json">/v1/tweets.json</a> — every archived tweet</li>
+              <li><a href="/v1/external-tweets.json">/v1/external-tweets.json</a> — thread context from public archives</li>
+              <li><a href="https://github.com/bevry-vibes/twitter-export-relay">bevry-vibes/twitter-export-relay</a> — source code and methodology</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Built by <a href="https://github.com/balupton">Benjamin Lupton</a> · Code licensed under RPL-1.5 · Tweets belong to their authors.</p>
+      <p><a href="https://balupton.com/">balupton.com</a> · <a href="https://github.com/bevry-vibes/twitter-export-relay">Source</a> · <a href="/v1/index.json">API</a></p>
+    </div>
+  </footer>
+
+  <div id="thread-overlay" class="overlay" hidden>
+    <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Tweet thread">
+      <div class="overlay-head"><h2 id="thread-title">Thread</h2><button type="button" class="icon-button" id="close-thread" aria-label="Close thread">✕</button></div>
+      <div id="thread-content" class="thread-content"></div>
+    </div>
+  </div>
+
+  <div id="media-overlay" class="overlay media-overlay" hidden>
+    <div class="media-panel" role="dialog" aria-modal="true" aria-label="Media viewer">
+      <button type="button" class="icon-button media-close" id="close-media" aria-label="Close media">✕</button>
+      <div id="media-content"></div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=0.1.0" defer></script>
+</body>
+</html>
