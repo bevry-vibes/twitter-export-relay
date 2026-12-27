@@ -23,8 +23,9 @@ It also uses public archives such as the Wayback Machine to add missing tweets a
 
 The default export search paths are:
 
-- `/Volumes/Faro/Documents/Archive/Twitter`
-- `/Volumes/Faro/Documents2/Twitter`
+- `/Users/balupton/Social/archives/twitter/Twitter` (canonical archive home managed by `social-export`)
+- `/Volumes/Faro/Documents/Archive/Twitter` (legacy location)
+- `/Volumes/Faro/Documents2/Twitter` (legacy location)
 
 Pass more paths with `TWITTER_EXPORT_DIRS` or `--exports`.
 
@@ -43,7 +44,8 @@ It copies only tweet media and selected public profile media.
 | 2021-01-04 | YTD | 4,080 | 24 | small changes from the November snapshot |
 | 2022-08-19 | YTD | 182 | 21 | newest local export; includes 6 explicit deletion records |
 
-Merged archive result: 10,841 unique tweets, 10,659 marked deleted, 182 present in the newest export.
+Merged export result: 10,841 unique tweets, 10,659 marked deleted, 182 present in the newest export.
+Public archive recovery adds 607 older own tweets from Wayback captures, for 11,448 total archived tweets (11,266 marked deleted).
 The 2020-07 archive preserves 383 tweet media files (78.2 MB) plus public profile media.
 
 The auto-delete project is the Twitter pack in [bevry/coda-packs](https://github.com/bevry/coda-packs) at `packs/twitter`.
@@ -76,12 +78,14 @@ Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet 
 
 ## current enrichment snapshot
 
-The committed build includes parsed Wayback Machine captures and 11,737 external thread context tweets from public archives and the FxTwitter v2 conversation API.
-The archive captures add thread replies for tweets such as the September 2014 `#bendgate` tweet.
-The FxTwitter conversation pass resolves live reply parents, ancestors, quotes, and replies from other accounts across 3,104 conversations, including the July 2018 thread at `/t/1019246283033231360`.
+The committed build includes 1,584 parsed Wayback Machine captures and 12,693 external thread context tweets from public archives and the FxTwitter v2 conversation API.
+The archive captures recover 607 older own tweets and add thread replies for tweets such as the September 2014 `#bendgate` tweet.
+A wildcard CDX pass found 1,538 archived own tweet URLs; screen-level CDX passes checked external targets in bulk.
+The FxTwitter conversation pass resolves live reply parents, ancestors, quotes, and replies from other accounts across 3,104 conversations, including the July 2018 thread at `/t/1019246283033231360` (43 tweets).
+All 4,088 referenced external targets were checked: 2,883 were live and resolved through X conversations, 54 were recovered through Wayback captures, and 1,151 deleted or unavailable tweets had no public archive record and keep fallback links.
 External thread context is loaded lazily when a thread opens so the main archive stays fast.
 Public archive enrichment is best-effort: the Internet Archive rate-limits aggressive requests and many old parent tweets return 404. The build records failures instead of inventing records.
-Run `npm run enrich` or `npm run enrich:all` with more time to extend the archive cache.
+Run `npm run enrich` or `npm run enrich:all` with more time to extend the archive cache. If the local IP is rate-limited, set `WAYBACK_PROXY_URL` to a small Cloudflare Worker that forwards `?url=` requests to `web.archive.org`.
 
 ## privacy
 

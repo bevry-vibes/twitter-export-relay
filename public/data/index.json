@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:47:39.996Z",
+  "generatedAt": "2026-12-27T21:53:49.947Z",
   "profile": {
     "id": "49753661",
     "screenName": "balupton",
@@ -14,29 +14,29 @@
     "headerLocal": "/media/profile/49753661-1660838863.jpg"
   },
   "totals": {
-    "tweets": 10841,
-    "deleted": 10659,
+    "tweets": 11448,
+    "deleted": 11266,
     "present": 182,
-    "recoveredFromArchives": 0,
-    "mediaTweets": 342,
-    "mediaItems": 424,
+    "recoveredFromArchives": 607,
+    "mediaTweets": 367,
+    "mediaItems": 457,
     "replies": 6505,
     "retweets": 858,
     "quotes": 364,
     "uniqueHashtags": 218,
     "uniqueMentions": 2688,
-    "externalContextTweets": 11737,
+    "externalContextTweets": 12693,
     "earliest": "2009-01-25T05:30:02.000Z",
     "latest": "2022-08-19T09:29:10.000Z",
     "totalFavorites": 4234,
     "totalRetweets": 1321
   },
   "typeCounts": {
-    "original": 3478,
+    "original": 4085,
     "reply": 6505,
     "retweet": 858,
     "quote": 364,
-    "media": 342
+    "media": 367
   },
   "byYear": [
     {
@@ -141,8 +141,8 @@
     },
     {
       "year": "2019",
-      "total": 1437,
-      "deleted": 1437,
+      "total": 1445,
+      "deleted": 1445,
       "present": 0,
       "replies": 1030,
       "retweets": 69,
@@ -151,33 +151,33 @@
     },
     {
       "year": "2020",
-      "total": 278,
-      "deleted": 278,
+      "total": 780,
+      "deleted": 780,
       "present": 0,
       "replies": 179,
       "retweets": 11,
       "quotes": 19,
-      "media": 17
+      "media": 33
     },
     {
       "year": "2021",
-      "total": 3,
-      "deleted": 2,
+      "total": 74,
+      "deleted": 73,
       "present": 1,
       "replies": 0,
       "retweets": 0,
       "quotes": 0,
-      "media": 0
+      "media": 2
     },
     {
       "year": "2022",
-      "total": 187,
-      "deleted": 6,
+      "total": 213,
+      "deleted": 32,
       "present": 181,
       "replies": 142,
       "retweets": 1,
       "quotes": 9,
-      "media": 13
+      "media": 20
     }
   ],
   "byMonth": [
@@ -909,20 +909,20 @@
     },
     {
       "month": "2019-09",
-      "total": 167,
-      "deleted": 167,
+      "total": 168,
+      "deleted": 168,
       "present": 0
     },
     {
       "month": "2019-10",
-      "total": 109,
-      "deleted": 109,
+      "total": 112,
+      "deleted": 112,
       "present": 0
     },
     {
       "month": "2019-11",
-      "total": 102,
-      "deleted": 102,
+      "total": 106,
+      "deleted": 106,
       "present": 0
     },
     {
@@ -933,14 +933,14 @@
     },
     {
       "month": "2020-01",
-      "total": 61,
-      "deleted": 61,
+      "total": 62,
+      "deleted": 62,
       "present": 0
     },
     {
       "month": "2020-02",
-      "total": 24,
-      "deleted": 24,
+      "total": 25,
+      "deleted": 25,
       "present": 0
     },
     {
@@ -951,8 +951,8 @@
     },
     {
       "month": "2020-04",
-      "total": 32,
-      "deleted": 32,
+      "total": 33,
+      "deleted": 33,
       "present": 0
     },
     {
@@ -963,38 +963,116 @@
     },
     {
       "month": "2020-06",
-      "total": 40,
-      "deleted": 40,
+      "total": 43,
+      "deleted": 43,
       "present": 0
     },
     {
       "month": "2020-07",
-      "total": 6,
-      "deleted": 6,
+      "total": 53,
+      "deleted": 53,
+      "present": 0
+    },
+    {
+      "month": "2020-08",
+      "total": 117,
+      "deleted": 117,
+      "present": 0
+    },
+    {
+      "month": "2020-09",
+      "total": 110,
+      "deleted": 110,
+      "present": 0
+    },
+    {
+      "month": "2020-10",
+      "total": 107,
+      "deleted": 107,
       "present": 0
     },
     {
       "month": "2020-11",
-      "total": 68,
-      "deleted": 68,
+      "total": 155,
+      "deleted": 155,
       "present": 0
     },
     {
       "month": "2020-12",
+      "total": 29,
+      "deleted": 29,
+      "present": 0
+    },
+    {
+      "month": "2021-01",
+      "total": 14,
+      "deleted": 14,
+      "present": 0
+    },
+    {
+      "month": "2021-02",
+      "total": 4,
+      "deleted": 4,
+      "present": 0
+    },
+    {
+      "month": "2021-03",
       "total": 1,
       "deleted": 1,
       "present": 0
     },
     {
-      "month": "2021-01",
+      "month": "2021-04",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2021-05",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2021-06",
+      "total": 19,
+      "deleted": 19,
+      "present": 0
+    },
+    {
+      "month": "2021-07",
+      "total": 13,
+      "deleted": 13,
+      "present": 0
+    },
+    {
+      "month": "2021-08",
+      "total": 7,
+      "deleted": 7,
+      "present": 0
+    },
+    {
+      "month": "2021-09",
+      "total": 1,
+      "deleted": 1,
+      "present": 0
+    },
+    {
+      "month": "2021-10",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2021-11",
       "total": 2,
       "deleted": 2,
       "present": 0
     },
     {
       "month": "2021-12",
-      "total": 1,
-      "deleted": 0,
+      "total": 4,
+      "deleted": 3,
       "present": 1
     },
     {
@@ -1005,32 +1083,32 @@
     },
     {
       "month": "2022-02",
-      "total": 8,
-      "deleted": 0,
+      "total": 9,
+      "deleted": 1,
       "present": 8
     },
     {
       "month": "2022-03",
-      "total": 72,
-      "deleted": 0,
+      "total": 76,
+      "deleted": 4,
       "present": 72
     },
     {
       "month": "2022-04",
-      "total": 12,
-      "deleted": 0,
+      "total": 15,
+      "deleted": 3,
       "present": 12
     },
     {
       "month": "2022-05",
-      "total": 51,
-      "deleted": 0,
+      "total": 58,
+      "deleted": 7,
       "present": 51
     },
     {
       "month": "2022-06",
-      "total": 10,
-      "deleted": 0,
+      "total": 21,
+      "deleted": 11,
       "present": 10
     },
     {
@@ -1683,26 +1761,28 @@
   ],
   "enrichment": {
     "applied": true,
-    "recoveredTweets": 0,
-    "externalTweets": 11737,
+    "recoveredTweets": 607,
+    "externalTweets": 12693,
     "summary": {
-      "generatedAt": "2026-12-27T20:47:01.780Z",
+      "generatedAt": "2026-12-27T21:53:05.821Z",
       "providers": [
         "wayback",
         "fxtwitter"
       ],
-      "candidates": 0,
-      "queried": 0,
-      "capturesFound": 26,
-      "pagesFetched": 26,
-      "pagesParsed": 26,
-      "ownRecovered": 0,
-      "externalTweets": 11737,
-      "failures": 0,
-      "errors": [],
+      "candidates": 2094,
+      "queried": 536,
+      "capturesFound": 1584,
+      "pagesFetched": 1584,
+      "pagesParsed": 1584,
+      "ownRecovered": 607,
+      "externalTweets": 12693,
+      "failures": 52,
+      "errors": [
+        "wayback cdx 396008920533463040: HTTP 403"
+      ],
       "wildcard": {
-        "status": "skipped",
-        "captures": 0
+        "status": "ok",
+        "captures": 1538
       },
       "archiveToday": {
         "status": "not-attempted"
@@ -1729,7 +1809,10 @@
           "fxtwitter conversation 17565916270: HTTP 500",
           "fxtwitter conversation 16116841298530305: HTTP 500"
         ]
-      }
+      },
+      "archiveLiveSkipped": 2883,
+      "archiveScreenResolved": 30,
+      "archiveNoCapture": 647
     }
   },
   "privacy": {

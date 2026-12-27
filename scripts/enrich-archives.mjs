@@ -18,6 +18,15 @@ const CACHE_DIR = join(ROOT, ".cache", "enrich");
 const USER_AGENT = "twitter-export-relay/0.1 (+https://github.com/bevry-vibes/twitter-export-relay)";
 const FETCH_DELAY_MS = 200;
 
+let stopRequested = false;
+
+function archiveFetchUrl(url) {
+  const proxy = process.env.WAYBACK_PROXY_URL;
+  if (!proxy) return url;
+  const separator = proxy.includes("?") ? "&" : "?";
+  return proxy + separator + "url=" + encodeURIComponent(url);
+}
+
 export function parseArgs(argv = process.argv.slice(2)) {
   const args = {
     limit: 120,
@@ -80,6 +89,7 @@ async function fetchCached(url, options = {}) {
   if (!refresh && existsSync(path)) {
     return { text: readFileSync(path, "utf8"), fromCache: true, status: null };
   }
+  if (stopRequested) throw new Error("rate limit stop");
   let lastError = null;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
@@ -99,6 +109,9 @@ async function fetchCached(url, options = {}) {
       const status = Number(output.slice(markerIndex + marker.length).trim());
       const text = output.slice(0, markerIndex);
       if (!Number.isFinite(status)) throw new Error("invalid HTTP status");
+      if (status === 429 && process.env.WAYBACK_STOP_ON_429 === "1") {
+        throw new Error("HTTP 429 rate limited");
+      }
       const ok = status >= 200 && status < 300;
       if (!ok && !allowedStatuses.includes(status)) throw new Error("HTTP " + status);
       if (/Internet Archive: Temporarily Offline/i.test(text)) throw new Error("archive offline");
@@ -110,8 +123,14 @@ async function fetchCached(url, options = {}) {
       return { text, fromCache: false, status };
     } catch (error) {
       lastError = error;
-      if (attempt < retries) await sleep(1500 * (attempt + 1));
+      if (attempt < retries) {
+        const rateLimited = /HTTP 429/.test(String(error?.message || error));
+        await sleep(rateLimited ? 15000 * (attempt + 1) : 1500 * (attempt + 1));
+      }
     }
+  }
+  if (lastError && process.env.WAYBACK_STOP_ON_429 === "1" && /HTTP 429/.test(String(lastError.message || ""))) {
+    stopRequested = true;
   }
   throw lastError || new Error("request failed");
 }
@@ -301,7 +320,7 @@ async function fetchWaybackCdx(targetUrl, options = {}) {
     limit: String(options.limit || 20),
   });
   if (options.collapse) params.set("collapse", "urlkey");
-  const url = `http://web.archive.org/cdx/search/cdx?${params.toString().replace(/\*/g, "%2A")}`;
+  const url = archiveFetchUrl(`http://web.archive.org/cdx/search/cdx?${params.toString().replace(/\*/g, "%2A")}`);
   const { text } = await fetchCached(url, { cacheKey: "cdx:wayback:" + targetUrl + ":" + (options.limit || 20), extension: ".json", refresh: options.refresh, timeoutMs: options.timeoutMs || 20000, retries: options.retries ?? 0 });
   if (!text.trim().startsWith("[")) throw new Error("Wayback CDX non-JSON response");
   const rows = JSON.parse(text);
@@ -330,13 +349,14 @@ async function fetchArchivePage(capture, options = {}) {
     : capture.provider === "arquivo"
       ? `https://arquivo.pt/wayback/${capture.timestamp}id_/${capture.originalUrl}`
       : capture.originalUrl;
+  const fetchUrl = capture.provider === "wayback" ? archiveFetchUrl(playbackUrl) : playbackUrl;
   try {
-    const { text } = await fetchCached(playbackUrl, {
+    const { text } = await fetchCached(fetchUrl, {
       cacheKey: "page:" + capture.provider + ":" + capture.timestamp + ":" + capture.originalUrl,
       extension: ".html",
       refresh: options.refresh,
       timeoutMs: 40000,
-      retries: 1,
+      retries: 2,
     });
     return { html: text, playbackUrl };
   } catch (error) {
@@ -767,7 +787,7 @@ function buildContextTargets(tweets) {
   return [...map.values()].sort((a, b) => b.weight - a.weight || String(b.id).localeCompare(String(a.id)));
 }
 
-async function enrichArchives({ candidates, wildcardIds, arquivoIds, ownById, captures, recoveredOwn, externalTweets, summary, args, onProgress }) {
+async function enrichArchives({ candidates, wildcardIds, prefoundCaptures, arquivoIds, ownById, captures, recoveredOwn, externalTweets, summary, args, onProgress }) {
   const list = [...candidates.values()].filter((candidate) => {
     if (args.refresh) return true;
     const existingCapture = captures[candidate.id];
@@ -777,6 +797,7 @@ async function enrichArchives({ candidates, wildcardIds, arquivoIds, ownById, ca
   let done = 0;
   let lastSave = Date.now();
   await mapPool(list, args.concurrency, async (candidate) => {
+    if (stopRequested) return;
     const { id, kind, screenName } = candidate;
     const own = kind === "own";
     summary.queried += 1;
@@ -785,6 +806,7 @@ async function enrichArchives({ candidates, wildcardIds, arquivoIds, ownById, ca
       const targetUrl = `twitter.com/${targetScreen}/status/${id}`;
       const found = [];
       if (wildcardIds.has(id)) found.push(wildcardIds.get(id));
+      if (prefoundCaptures && prefoundCaptures.has(id)) found.push(prefoundCaptures.get(id));
       if (arquivoIds.has(id)) found.push(arquivoIds.get(id));
       if (!found.length) {
         try {
@@ -1011,7 +1033,11 @@ async function main() {
       if (wildcardComplete && !wildcardIds.has(id) && !arquivoIds.has(id)) continue;
       candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
     }
+    for (const id of wildcardIds.keys()) if (!candidateMap.has(id)) candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
+    for (const id of arquivoIds.keys()) if (!candidateMap.has(id)) candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
     let archiveLiveSkipped = 0;
+    const contextCandidates = [];
+    const screenGroups = new Map();
     for (const id of archiveContextIds) {
       if (candidateMap.has(id)) continue;
       const existing = externalTweets.get(id);
@@ -1021,15 +1047,59 @@ async function main() {
         continue;
       }
       const target = targetById.get(id);
-      candidateMap.set(id, { id, kind: "context", screenName: target?.screenName || null });
+      const screenName = target?.screenName || null;
+      contextCandidates.push({ id, screenName });
+      const key = screenName ? screenName.toLowerCase() : "";
+      if (!screenGroups.has(key)) screenGroups.set(key, []);
+      screenGroups.get(key).push(id);
     }
-    for (const id of wildcardIds.keys()) if (!candidateMap.has(id)) candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
-    for (const id of arquivoIds.keys()) if (!candidateMap.has(id)) candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
+    const prefoundCaptures = new Map();
+    const completeScreens = new Set();
+    const screenGroupList = [...screenGroups.entries()].filter(([key, ids]) => key && ids.length >= 2).sort((a, b) => b[1].length - a[1].length);
+    await mapPool(screenGroupList, args.concurrency, async ([key, ids]) => {
+      if (stopRequested) return;
+      const screenName = (targetById.get(ids[0])?.screenName || key);
+      try {
+        const rows = await fetchWaybackCdx(`twitter.com/${screenName}/status/*`, {
+          limit: 20000,
+          collapse: true,
+          refresh: args.refresh,
+          timeoutMs: 30000,
+          retries: 1,
+        });
+        const matches = new Map();
+        for (const capture of rows) {
+          const match = capture.originalUrl.match(/\/status\/(\d+)/);
+          if (match) matches.set(match[1], capture);
+        }
+        for (const id of ids) if (matches.has(id)) prefoundCaptures.set(id, matches.get(id));
+        if (rows.length < 20000) completeScreens.add(key);
+      } catch (error) {
+        summary.failures += 1;
+        if (summary.errors.length < 100) summary.errors.push("wayback cdx screen " + screenName + ": " + error.message);
+      }
+    });
+    let archiveScreenResolved = 0;
+    let archiveNoCapture = 0;
+    for (const item of contextCandidates) {
+      const key = item.screenName ? item.screenName.toLowerCase() : "";
+      if (completeScreens.has(key)) {
+        if (prefoundCaptures.has(item.id)) archiveScreenResolved += 1;
+        else {
+          archiveNoCapture += 1;
+          continue;
+        }
+      }
+      candidateMap.set(item.id, { id: item.id, kind: "context", screenName: item.screenName });
+    }
     summary.candidates = candidateMap.size;
     summary.archiveLiveSkipped = archiveLiveSkipped;
+    summary.archiveScreenResolved = archiveScreenResolved;
+    summary.archiveNoCapture = archiveNoCapture;
     await enrichArchives({
       candidates: candidateMap,
       wildcardIds,
+      prefoundCaptures,
       arquivoIds,
       ownById,
       captures,
@@ -1056,6 +1126,8 @@ async function main() {
     console.log("enriched archive", JSON.stringify({
       candidates: summary.candidates,
       archiveLiveSkipped: summary.archiveLiveSkipped,
+      archiveScreenResolved: summary.archiveScreenResolved,
+      archiveNoCapture: summary.archiveNoCapture,
       queried: summary.queried,
       capturesFound: summary.capturesFound,
       pagesParsed: summary.pagesParsed,

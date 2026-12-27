@@ -3,7 +3,9 @@
 # The owner and authorised assistants may access the site directly; no crawler exception is granted.
 
 User-agent: *
+Content-Signal: search=no,ai-train=no,use=none
 Disallow: /
+Disallow: /*
 
 # Search engine crawlers
 User-agent: Googlebot

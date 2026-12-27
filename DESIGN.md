@@ -30,7 +30,7 @@ Non-goals:
 
 ## sources and findings
 
-- Local exports: `/Volumes/Faro/Documents/Archive/Twitter` and `/Volumes/Faro/Documents2/Twitter`.
+- Local exports: `/Users/balupton/Social/archives/twitter/Twitter` (canonical archive home managed by `social-export`); legacy copies lived at `/Volumes/Faro/Documents/Archive/Twitter` and `/Volumes/Faro/Documents2/Twitter`.
   - The two folders have the same file set.
   - Unique snapshots by content: 2016-08-03, 2016-11-24, 2018-08-12, 2020-07-08, 2020-11-19, 2021-01-04, and 2022-08-19.
   - 2016 exports use the Grailbird format with monthly JavaScript files.
@@ -78,6 +78,8 @@ Non-goals:
 - External thread context is loaded lazily in the browser by `public/app.js`; the exported dataset is separate from the main tweet list.
 - Archived legacy tweet pages contain the main tweet and reply tweets with `data-tweet-id` markers. The parser extracts those records with source URLs and capture timestamps.
 - FxTwitter statuses map `replying_to.status` into the same `inReplyToStatusId` graph used by archived replies, so the site shows ancestor tweets and replies from other accounts in the thread.
+- Screen-level CDX wildcard queries check all referenced tweets for an external account in one request; 30 targets were recovered from captures and 647 were confirmed absent from Wayback.
+- Wayback rate-limits aggressive requests and rate limits reset after a cooldown; the enrichment script caches successful lookups, stops cleanly on sustained 429s, and supports `WAYBACK_PROXY_URL` for a Cloudflare Worker egress proxy.
 - Missing records are marked with their public archive source. The site never presents guessed text.
 
 ## privacy rules
@@ -109,6 +111,7 @@ Non-goals:
 
 ## open items
 
-- The Internet Archive wildcard CDX endpoint is intermittent. The enrichment script caches successful responses and records partial failures.
+- The Internet Archive wildcard CDX endpoint is intermittent and rate-limits aggressive requests. The enrichment script caches successful responses and records partial failures.
+- Ten old tweet conversations still return HTTP 500 from FxTwitter; retry after the API cache refreshes.
 - Add a Coda document export only if the owner provides one.
 - Extend FxTwitter enrichment to more conversation seeds as the API cache grows.

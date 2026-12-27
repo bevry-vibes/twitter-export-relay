@@ -104,7 +104,7 @@ test("ships a history notice banner and a disallow-all robots policy", () => {
   assert.match(html, /<meta name="robots" content="noindex, nofollow, noarchive/);
 
   const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
-  assert.match(robots, /^User-agent: \*\nDisallow: \/$/m);
+  assert.match(robots, /^User-agent: \*\nContent-Signal: search=no,ai-train=no,use=none\nDisallow: \/\nDisallow: \/\*$/m);
   for (const bot of ["Googlebot", "Bingbot", "GPTBot", "ClaudeBot", "CCBot", "PerplexityBot"]) {
     assert.match(robots, new RegExp("User-agent: " + bot + "\\nDisallow: /"));
   }

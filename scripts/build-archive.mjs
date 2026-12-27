@@ -14,6 +14,7 @@ const PUBLIC_DATA = join(ROOT, "public", "data");
 const PUBLIC_MEDIA = join(ROOT, "public", "media");
 const ENRICHMENT_PATH = join(ROOT, "data", "enrichment.json");
 const DEFAULT_EXPORT_DIRS = [
+  "/Users/balupton/Social/archives/twitter/Twitter",
   "/Volumes/Faro/Documents/Archive/Twitter",
   "/Volumes/Faro/Documents2/Twitter",
 ];
