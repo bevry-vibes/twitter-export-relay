@@ -18,7 +18,8 @@
     "dev": "wrangler dev",
     "check": "node --test && wrangler deploy --dry-run --outdir=.wrangler/dry-run",
     "deploy": "wrangler deploy",
-    "enrich:all": "node scripts/enrich-archives.mjs --all --no-wildcard --concurrency 10 --max-captures 2"
+    "enrich:all": "node scripts/enrich-archives.mjs --all --no-wildcard --concurrency 10 --max-captures 2",
+    "resolve-links": "node scripts/resolve-links.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.173.1"

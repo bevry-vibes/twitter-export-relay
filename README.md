@@ -16,6 +16,8 @@ It also uses public archives such as the Wayback Machine to add missing tweets a
 - Export snapshot timeline and aggregate charts.
 - Public JSON endpoints: `/v1/index.json` and `/v1/tweets.json`.
 - Prominent historical-context notice explaining that old opinions and musings do not reflect current views.
+- Hyperlinks are deshortened to their destination URLs; unresolved dead or truncated short links are removed instead of shown as t.co/shortener links.
+- Tweets earlier than the June 2009 cutoff at `/t/2399912342` are excluded from every public output.
 - Disallow-all crawler policy covering search engines, scrapers, and AI crawlers through `robots.txt`, meta robots, and `X-Robots-Tag` headers.
 - Static website on a Cloudflare Worker with custom domain `twitter.balupton.com`.
 
@@ -44,8 +46,8 @@ It copies only tweet media and selected public profile media.
 | 2021-01-04 | YTD | 4,080 | 24 | small changes from the November snapshot |
 | 2022-08-19 | YTD | 182 | 21 | newest local export; includes 6 explicit deletion records |
 
-Merged export result: 10,841 unique tweets, 10,659 marked deleted, 182 present in the newest export.
-Public archive recovery adds 607 older own tweets from Wayback captures, for 11,448 total archived tweets (11,266 marked deleted).
+Export files merge to 10,841 unique tweets, with 22 tweets created before the June 2009 public cutoff hidden from public output (3 from each 2016 snapshot and all 22 from the 2018 snapshot).
+Public archive recovery adds 607 older own tweets from Wayback captures; the public archive contains 11,426 tweets (11,244 marked deleted, 182 present in the newest export).
 The 2020-07 archive preserves 383 tweet media files (78.2 MB) plus public profile media.
 
 The auto-delete project is the Twitter pack in [bevry/coda-packs](https://github.com/bevry/coda-packs) at `packs/twitter`.
@@ -60,6 +62,7 @@ npm install
 npm run build          # parse local exports into public/data and public/media
 npm run enrich         # query public archives and the X API for top missing tweets and thread context
 npm run enrich:all     # exhaustive pass over every tweet reference and archive candidate
+npm run resolve-links  # resolve short URLs into data/url-expansions.json
 npm run sync           # build then enrich (pass -- --no-enrich to build only)
 npm test               # parser, snapshot, and Worker tests
 npm run dev            # local Wrangler dev server
@@ -73,6 +76,7 @@ npm run deploy         # deploy to Cloudflare Workers
 - `public/media/`: archived tweet media from the exports.
 - `public/data/external-tweets.json`: thread context tweets from other accounts, loaded lazily by the browser.
 - `data/enrichment.json`: cached public-archive records and source metadata.
+- `data/url-expansions.json`: cached resolutions for t.co and other shortener hosts used during the build.
 
 Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet links, metrics, export coverage, deleted state, and public archive source links.
 
@@ -81,6 +85,7 @@ Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet 
 The committed build includes 1,584 parsed Wayback Machine captures and 12,693 external thread context tweets from public archives and the FxTwitter v2 conversation API.
 The archive captures recover 607 older own tweets and add thread replies for tweets such as the September 2014 `#bendgate` tweet.
 A wildcard CDX pass found 1,538 archived own tweet URLs; screen-level CDX passes checked external targets in bulk.
+All short hyperlinks in public tweets and thread context are resolved through `data/url-expansions.json` and URL entities; dead or truncated short links are dropped.
 The FxTwitter conversation pass resolves live reply parents, ancestors, quotes, and replies from other accounts across 3,104 conversations, including the July 2018 thread at `/t/1019246283033231360` (43 tweets).
 All 4,088 referenced external targets were checked: 2,883 were live and resolved through X conversations, 54 were recovered through Wayback captures, and 1,151 deleted or unavailable tweets had no public archive record and keep fallback links.
 External thread context is loaded lazily when a thread opens so the main archive stays fast.
@@ -93,6 +98,8 @@ Run `npm run enrich` or `npm run enrich:all` with more time to extend the archiv
 - Account email addresses, phone numbers, IP addresses, and tokens are never stored.
 - Only public profile fields and public tweet content are exported.
 - Missing tweets are added only when a public archive page provides the record.
+- Tweets earlier than `/t/2399912342` (2009-06-30) are excluded from public data, search, stats, exports, and API endpoints.
+- Shortened URLs are expanded to their destination URLs before publishing; unresolvable short links are omitted.
 - All automated crawlers, scrapers, search engines, and AI crawlers are disallowed. No crawler exception is granted.
 
 ## license

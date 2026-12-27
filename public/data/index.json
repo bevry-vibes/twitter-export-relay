@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T21:53:49.947Z",
+  "generatedAt": "2026-12-27T22:23:56.401Z",
   "profile": {
     "id": "49753661",
     "screenName": "balupton",
@@ -14,26 +14,26 @@
     "headerLocal": "/media/profile/49753661-1660838863.jpg"
   },
   "totals": {
-    "tweets": 11448,
-    "deleted": 11266,
+    "tweets": 11426,
+    "deleted": 11244,
     "present": 182,
     "recoveredFromArchives": 607,
     "mediaTweets": 367,
     "mediaItems": 457,
-    "replies": 6505,
+    "replies": 6502,
     "retweets": 858,
     "quotes": 364,
     "uniqueHashtags": 218,
-    "uniqueMentions": 2688,
+    "uniqueMentions": 2686,
     "externalContextTweets": 12693,
-    "earliest": "2009-01-25T05:30:02.000Z",
+    "earliest": "2009-06-30T05:57:21.000Z",
     "latest": "2022-08-19T09:29:10.000Z",
-    "totalFavorites": 4234,
+    "totalFavorites": 4233,
     "totalRetweets": 1321
   },
   "typeCounts": {
-    "original": 4085,
-    "reply": 6505,
+    "original": 4066,
+    "reply": 6502,
     "retweet": 858,
     "quote": 364,
     "media": 367
@@ -41,10 +41,10 @@
   "byYear": [
     {
       "year": "2009",
-      "total": 30,
-      "deleted": 30,
+      "total": 8,
+      "deleted": 8,
       "present": 0,
-      "replies": 5,
+      "replies": 2,
       "retweets": 0,
       "quotes": 0,
       "media": 0
@@ -181,30 +181,6 @@
     }
   ],
   "byMonth": [
-    {
-      "month": "2009-01",
-      "total": 5,
-      "deleted": 5,
-      "present": 0
-    },
-    {
-      "month": "2009-02",
-      "total": 5,
-      "deleted": 5,
-      "present": 0
-    },
-    {
-      "month": "2009-03",
-      "total": 10,
-      "deleted": 10,
-      "present": 0
-    },
-    {
-      "month": "2009-04",
-      "total": 2,
-      "deleted": 2,
-      "present": 0
-    },
     {
       "month": "2009-06",
       "total": 3,
@@ -1530,72 +1506,72 @@
   ],
   "topDomains": [
     {
-      "domain": "twitter.com",
-      "count": 389
-    },
-    {
-      "domain": "j.mp",
-      "count": 358
-    },
-    {
       "domain": "github.com",
-      "count": 348
+      "count": 432
     },
     {
-      "domain": "youtu.be",
-      "count": 156
+      "domain": "twitter.com",
+      "count": 404
     },
     {
       "domain": "youtube.com",
-      "count": 116
+      "count": 276
     },
     {
       "domain": "balupton.com",
-      "count": 109
+      "count": 116
     },
     {
       "domain": "vimeo.com",
-      "count": 82
-    },
-    {
-      "domain": "d.pr",
-      "count": 63
+      "count": 84
     },
     {
       "domain": "medium.com",
-      "count": 56
-    },
-    {
-      "domain": "bit.ly",
-      "count": 49
-    },
-    {
-      "domain": "en.wikipedia.org",
-      "count": 49
+      "count": 69
     },
     {
       "domain": "gist.github.com",
-      "count": 46
+      "count": 62
+    },
+    {
+      "domain": "en.wikipedia.org",
+      "count": 51
     },
     {
       "domain": "bevry.me",
-      "count": 37
+      "count": 42
     },
     {
       "domain": "discuss.bevry.me",
       "count": 34
     },
     {
+      "domain": "stackoverflow.com",
+      "count": 30
+    },
+    {
+      "domain": "open.spotify.com",
+      "count": 24
+    },
+    {
       "domain": "pscp.tv",
       "count": 24
     },
     {
-      "domain": "amzn.asia",
-      "count": 20
+      "domain": "inspirational-quotes-blog.com",
+      "count": 23
     },
     {
-      "domain": "open.spotify.com",
-      "count": 20
+      "domain": "read.amazon.com.au",
+      "count": 22
+    },
+    {
+      "domain": "goodreads.com",
+      "count": 21
+    },
+    {
+      "domain": "gittip.com",
+      "count": 19
     },
     {
       "domain": "dropbox.com",
@@ -1606,7 +1582,7 @@
       "count": 17
     },
     {
-      "domain": "goodreads.com",
+      "domain": "quora.com",
       "count": 17
     },
     {
@@ -1614,15 +1590,27 @@
       "count": 15
     },
     {
-      "domain": "stackoverflow.com",
-      "count": 14
+      "domain": "docpad.org",
+      "count": 13
     },
     {
-      "domain": "gittip.com",
+      "domain": "google.com",
+      "count": 12
+    },
+    {
+      "domain": "balupton.tumblr.com",
       "count": 11
     },
     {
       "domain": "npmjs.com",
+      "count": 11
+    },
+    {
+      "domain": "plus.google.com",
+      "count": 11
+    },
+    {
+      "domain": "soundcloud.com",
       "count": 11
     },
     {
@@ -1632,18 +1620,6 @@
     {
       "domain": "chill.com",
       "count": 10
-    },
-    {
-      "domain": "link.medium.com",
-      "count": 10
-    },
-    {
-      "domain": "soundcloud.com",
-      "count": 10
-    },
-    {
-      "domain": "balupton.tumblr.com",
-      "count": 9
     },
     {
       "domain": "cf.textile.io",
@@ -1660,7 +1636,7 @@
         "49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip",
         "2021-07-19 - 49753661_5ef17564708bb959583e736e59327ba137ce96fa.zip"
       ],
-      "tweetCount": 7160,
+      "tweetCount": 7157,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 7160,
       "removedSincePrevious": 0,
@@ -1676,7 +1652,7 @@
         "twitter export.zip",
         "2021-07-19 - twitter export.zip"
       ],
-      "tweetCount": 7536,
+      "tweetCount": 7533,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 380,
       "removedSincePrevious": 4,
@@ -1691,9 +1667,9 @@
       "duplicateFiles": [
         "twitter-2018-08-12-e14f5045f0c3424a7266eb1f6c4adece9957053b40f51e10fcf7713efcfddff9.zip"
       ],
-      "tweetCount": 22,
+      "tweetCount": 0,
       "explicitDeletedCount": 0,
-      "addedSincePrevious": 22,
+      "addedSincePrevious": 0,
       "removedSincePrevious": 7536,
       "mediaFiles": 0,
       "format": "YTD"
@@ -1709,7 +1685,7 @@
       "tweetCount": 10488,
       "explicitDeletedCount": 0,
       "addedSincePrevious": 10488,
-      "removedSincePrevious": 22,
+      "removedSincePrevious": 0,
       "mediaFiles": 361,
       "format": "YTD"
     },

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { decodeHtml, normalizeDate, normalizeTweet, parseGrailbird, parseYtd } from "../scripts/build-archive.mjs";
+import { decodeHtml, deshortenTweet, normalizeDate, normalizeTweet, parseGrailbird, parseYtd } from "../scripts/build-archive.mjs";
 import { parseArchivedTweetPage, parseLegacyTweetPage } from "../scripts/enrich-archives.mjs";
+import { isShortUrl, trimUrlToken } from "../scripts/resolve-links.mjs";
 
 const snapshot = JSON.parse(readFileSync(new URL("../public/data/index.json", import.meta.url), "utf8"));
 const tweets = JSON.parse(readFileSync(new URL("../public/data/tweets.json", import.meta.url), "utf8"));
@@ -104,4 +105,43 @@ test("generated archive snapshot is complete and excludes private messages", () 
   assert.ok(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(JSON.stringify(snapshot)), "index must not contain email addresses");
   assert.ok(Array.isArray(snapshot.media.profileFiles) === false);
   assert.ok(snapshot.media.profileFiles > 0);
+});
+
+test("deshortenTweet expands short links from entities and the expansion cache", () => {
+  const tweet = {
+    id: "1",
+    text: "Watch https://t.co/abc123 and http://bit.ly/xyz",
+    urls: [{ url: "https://t.co/abc123", expandedUrl: "https://youtu.be/q", displayUrl: "youtu.be/q" }],
+    entities: { urls: [] },
+  };
+  deshortenTweet(tweet, {
+    "https://youtu.be/q": "https://www.youtube.com/watch?v=q",
+    "http://bit.ly/xyz": "https://example.com/page",
+  });
+  assert.equal(tweet.text, "Watch https://www.youtube.com/watch?v=q and https://example.com/page");
+  assert.equal(tweet.urls[0].expandedUrl, "https://www.youtube.com/watch?v=q");
+  assert.equal(tweet.urls[0].url, "https://www.youtube.com/watch?v=q");
+  assert.equal(tweet.entities.urls[0].expandedUrl, "https://www.youtube.com/watch?v=q");
+});
+
+test("generated snapshot hides early personal tweets and all short hyperlinks", () => {
+  const cutoffAt = "2009-06-30T05:57:21.000Z";
+  assert.ok(tweets.every((tweet) => !tweet.createdAt || tweet.createdAt >= cutoffAt));
+  assert.ok(tweets.some((tweet) => tweet.id === "2399912342"));
+  assert.ok(!tweets.some((tweet) => tweet.id === "1612002749"));
+  assert.ok(external.every((tweet) => !tweet.createdAt || tweet.createdAt >= cutoffAt));
+  for (const tweet of [...tweets, ...external]) {
+    for (const text of [tweet.text, tweet.retweet?.text]) {
+      for (const match of String(text || "").matchAll(/https?:\/\/[^\s<>"')]+/gi)) {
+        const { href } = trimUrlToken(match[0]);
+        assert.ok(!isShortUrl(href), "short link remained in " + tweet.id + ": " + href);
+      }
+    }
+    for (const url of tweet.urls || []) {
+      assert.ok(!isShortUrl(url.expandedUrl || url.url || ""), "short entity URL remained in " + tweet.id);
+    }
+  }
+  const twitchTweet = tweets.find((tweet) => tweet.id === "1560469651926446080");
+  assert.match(twitchTweet.text, /https:\/\/twitch\.tv\/balupton/);
+  assert.equal(twitchTweet.urls[0].expandedUrl, "https://twitch.tv/balupton");
 });

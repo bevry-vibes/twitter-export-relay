@@ -8,11 +8,13 @@ import { join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { inflateRawSync } from "node:zlib";
+import { isShortUrl, trimUrlToken } from "./resolve-links.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const PUBLIC_DATA = join(ROOT, "public", "data");
 const PUBLIC_MEDIA = join(ROOT, "public", "media");
 const ENRICHMENT_PATH = join(ROOT, "data", "enrichment.json");
+const URL_EXPANSIONS_PATH = join(ROOT, "data", "url-expansions.json");
 const DEFAULT_EXPORT_DIRS = [
   "/Users/balupton/Social/archives/twitter/Twitter",
   "/Volumes/Faro/Documents/Archive/Twitter",
@@ -358,6 +360,82 @@ function normalizeExplicitDeleted(item) {
 
 function redactEmails(value) {
   return String(value || "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email redacted]");
+}
+
+export function loadUrlExpansions() {
+  if (!existsSync(URL_EXPANSIONS_PATH)) return {};
+  try {
+    const data = JSON.parse(readFileSync(URL_EXPANSIONS_PATH, "utf8"));
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+export function deshortenTweet(tweet, expansions = {}) {
+  if (!tweet || typeof tweet.text !== "string") return tweet;
+  const localMap = new Map();
+  for (const url of tweet.urls || []) {
+    if (url?.url && url?.expandedUrl && url.url !== url.expandedUrl) {
+      localMap.set(url.url, url.expandedUrl);
+    }
+  }
+  const mediaFallbacks = (tweet.media || [])
+    .map((item) => item?.expandedUrl || item?.url || null)
+    .filter((value) => value && !isShortUrl(value));
+  const lookup = (url) => {
+    let current = String(url || "");
+    const seen = new Set();
+    for (let hop = 0; hop < 10 && current && !seen.has(current); hop += 1) {
+      seen.add(current);
+      let next = expansions[current] || localMap.get(current);
+      if (!next && current.startsWith("http://")) {
+        const secure = "https://" + current.slice("http://".length);
+        next = expansions[secure] || localMap.get(secure);
+      }
+      if (!next || next === current) break;
+      current = next;
+    }
+    return current;
+  };
+  const replaceTokens = (text) => {
+    if (!text) return text;
+    let output = String(text);
+    output = output.replace(/https?:\/\/t\.co\/[A-Za-z0-9]+/gi, (token) => {
+      const resolved = lookup(token);
+      if (resolved && !isShortUrl(resolved) && /^https?:\/\//i.test(resolved)) return resolved;
+      if (mediaFallbacks.length) return mediaFallbacks[0];
+      return "";
+    });
+    output = output.replace(/https?:\/\/[^\s<>"')]+/gi, (match) => {
+      const { href, trailing } = trimUrlToken(match);
+      if (!isShortUrl(href)) return match;
+      const resolved = lookup(href);
+      if (resolved && !isShortUrl(resolved) && /^https?:\/\//i.test(resolved)) return resolved + trailing;
+      return trailing;
+    });
+    output = output.replace(/https?:\/\/t\.co(?:\/[A-Za-z0-9]*)?/gi, "");
+    return output.replace(/[ \t]+$/gm, "");
+  };
+  tweet.text = replaceTokens(tweet.text);
+  if (tweet.retweet?.text) tweet.retweet.text = replaceTokens(tweet.retweet.text);
+  const keptUrls = [];
+  for (const url of tweet.urls || []) {
+    const original = url.url || "";
+    const base = url.expandedUrl || url.url || "";
+    let resolved = lookup(base);
+    if ((!resolved || resolved === base) && original) resolved = lookup(original) || resolved;
+    if (!resolved || isShortUrl(resolved)) continue;
+    url.url = resolved;
+    url.expandedUrl = resolved;
+    url.displayUrl = resolved.replace(/^https?:\/\//, "");
+    keptUrls.push(url);
+  }
+  if (Array.isArray(tweet.urls)) tweet.urls = keptUrls;
+  if (tweet.entities?.urls) {
+    tweet.entities.urls = (tweet.urls || []).map(({ url, expandedUrl, displayUrl }) => ({ url, expandedUrl, displayUrl }));
+  }
+  return tweet;
 }
 
 function normalizeProfile(profileItem, accountItem) {
@@ -901,6 +979,31 @@ export function buildArchive(options = {}) {
 
   const externalTweets = new Map();
   const enrichment = applyEnrichment(tweets, externalTweets);
+  const CUTOFF_TWEET_ID = "2399912342";
+  const cutoffTweet = tweets.find((tweet) => tweet.id === CUTOFF_TWEET_ID);
+  const cutoffAt = cutoffTweet?.createdAt || "2009-06-30T05:57:21.000Z";
+  const beforeCutoff = (tweet) => Boolean(tweet?.createdAt && String(tweet.createdAt) < cutoffAt);
+  const removedIds = new Set(tweets.filter(beforeCutoff).map((tweet) => tweet.id));
+  for (let index = tweets.length - 1; index >= 0; index -= 1) {
+    if (beforeCutoff(tweets[index])) tweets.splice(index, 1);
+  }
+  for (const [id, tweet] of [...externalTweets.entries()]) {
+    if (beforeCutoff(tweet)) externalTweets.delete(id);
+  }
+  for (const snapshot of snapshots) {
+    if (Array.isArray(snapshot.tweets)) snapshot.tweets = snapshot.tweets.filter((tweet) => !beforeCutoff(tweet));
+    if (Array.isArray(snapshot.ids)) snapshot.ids = snapshot.ids.filter((id) => !removedIds.has(String(id)));
+    if (Array.isArray(snapshot.mediaEntries)) {
+      snapshot.mediaEntries = snapshot.mediaEntries.filter((entry) => {
+        const match = String(entry.name || "").match(/tweet_media\/(\d+)/);
+        return !match || !removedIds.has(match[1]);
+      });
+    }
+    if (Array.isArray(snapshot.explicitDeleted)) snapshot.explicitDeleted = snapshot.explicitDeleted.filter((record) => !beforeCutoff(record));
+  }
+  const urlExpansions = loadUrlExpansions();
+  for (const tweet of tweets) deshortenTweet(tweet, urlExpansions);
+  for (const tweet of externalTweets.values()) deshortenTweet(tweet, urlExpansions);
 
   // Build export manifest with added/removed counts between snapshots.
   const exportManifest = [];
@@ -933,6 +1036,9 @@ export function buildArchive(options = {}) {
     avatarLocal: findProfileMedia(profileMediaMap, profileBase.avatar),
     headerLocal: findProfileMedia(profileMediaMap, profileBase.header),
   };
+  if (profile.website && isShortUrl(profile.website)) {
+    profile.website = urlExpansions[profile.website] || profile.website;
+  }
   const sortedTweets = tweets.slice().sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")) || b.id.localeCompare(a.id));
   const stats = computeStats(sortedTweets, exportManifest, profile, enrichment, externalTweets);
 

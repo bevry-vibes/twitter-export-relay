@@ -128,7 +128,7 @@ function renderTweetText(tweet) {
       }
       const mapped = urlMap.get(href) || href;
       if (/^https?:\/\//i.test(mapped)) {
-        html += `<a href="${escapeHtml(mapped)}" target="_blank" rel="nofollow noopener noreferrer">${escapeHtml(href)}</a>${escapeHtml(trailing)}`;
+        html += `<a href="${escapeHtml(mapped)}" target="_blank" rel="nofollow noopener noreferrer">${escapeHtml(mapped)}</a>${escapeHtml(trailing)}`;
       } else {
         html += escapeHtml(token);
       }
@@ -202,7 +202,7 @@ function coverageText(tweet) {
 
 function quoteMarkup(tweet) {
   if (tweet.retweet?.text && tweet.retweet?.author) {
-    return `<div class="quote-card"><div class="quote-head">Retweeted <strong>@${escapeHtml(tweet.retweet.author)}</strong>${tweet.retweet.createdAt ? ` · ${escapeHtml(formatDate(tweet.retweet.createdAt))}` : ""}</div><div class="tweet-text">${escapeHtml(tweet.retweet.text)}</div></div>`;
+    return `<div class="quote-card"><div class="quote-head">Retweeted <strong>@${escapeHtml(tweet.retweet.author)}</strong>${tweet.retweet.createdAt ? ` · ${escapeHtml(formatDate(tweet.retweet.createdAt))}` : ""}</div>${renderTweetText(tweet.retweet)}</div>`;
   }
   if (!tweet.quotedStatusId) return "";
   const target = ownTweet(tweet.quotedStatusId);

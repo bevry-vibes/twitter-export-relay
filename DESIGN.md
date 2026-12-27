@@ -50,6 +50,7 @@ Non-goals:
 | --- | --- |
 | `scripts/build-archive.mjs` | Parse local exports, merge tweet versions, copy archived media, and write public data. |
 | `scripts/enrich-archives.mjs` | Query public archives for missing tweets and thread records, then write `data/enrichment.json`. |
+| `scripts/resolve-links.mjs` | Resolve t.co and other shortened URLs into `data/url-expansions.json`. |
 | `scripts/sync.mjs` | Run build and optional enrichment. |
 | `public/` | Static website, data files, and archived media. |
 | `worker/index.js` | API aliases, tweet route fallback, cache headers, and static asset serving. |
@@ -66,6 +67,8 @@ Non-goals:
 - Media has a local archived path when the exports contain the file, and a remote URL otherwise.
 - Reply, quote, and retweet IDs stay separate so the UI can reconstruct thread context.
 - External tweets recovered from public archives live in `externalTweets` and never count as `@balupton` tweets.
+- Tweets with a timestamp earlier than `/t/2399912342` (2009-06-30) are removed from public data, stats, snapshots, and endpoints; they were early personal microblogging tweets.
+- Shortened URLs are expanded using tweet URL entities and `data/url-expansions.json`; unresolved dead or truncated short links are dropped from public text and URL entity lists.
 - Build code never opens direct-message files.
 
 ## public archives
@@ -100,6 +103,8 @@ Non-goals:
 | Exclude DMs at parse time | Direct messages are private and out of scope. | The owner explicitly requests a separate private archive. |
 | Show a historical-context banner on every page | Old tweets would otherwise read as current opinions. | The owner changes the notice wording. |
 | Block all crawlers and search engines | The archive is a personal historical record, not a search-index target. | The owner asks to allow a named crawler. |
+| Hide tweets before `/t/2399912342` | Earlier tweets were personal microblogging, not public professional record. | The owner sets a different cutoff. |
+| Deshorten hyperlinks at build time | Readers should see actual destinations; cached expansions keep builds offline and deterministic. | A shortener appears that is not covered by the resolver. |
 
 ## hard-won lessons and revisions
 
