@@ -16,6 +16,7 @@ function securityHeaders(contentType = "") {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
   };
   if (contentType.includes("text/html")) {
     headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: https://pbs.twimg.com; media-src 'self' https://pbs.twimg.com https://video.twimg.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -30,6 +31,7 @@ function methodNotAllowed(allow = "GET, HEAD") {
       "Content-Type": "application/json; charset=utf-8",
       "Allow": allow,
       "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
     },
   });
 }
@@ -41,6 +43,7 @@ function jsonResponse(data, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": "no-store",
       "Access-Control-Allow-Origin": "*",
+      "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
     },
   });
 }
@@ -60,7 +63,7 @@ export async function handleRequest(request, env = {}) {
   if (!env?.ASSETS?.fetch) {
     return new Response("Assets binding is unavailable.\n", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex" },
     });
   }
 

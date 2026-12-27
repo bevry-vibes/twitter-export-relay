@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { handleRequest } from "../worker/index.js";
@@ -24,6 +25,9 @@ const env = {
       if (path === "/media/test.jpg") {
         return new Response("image", { headers: { "Content-Type": "image/jpeg" } });
       }
+      if (path === "/robots.txt") {
+        return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
       return new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     },
   },
@@ -41,6 +45,7 @@ test("serves the static archive shell with security and no-store headers", async
     assert.equal(response.headers.get("cache-control"), "no-cache, no-store, must-revalidate", path);
     assert.ok(response.headers.get("content-security-policy").includes("frame-ancestors 'none'"), path);
     assert.equal(response.headers.get("x-content-type-options"), "nosniff", path);
+    assert.match(response.headers.get("x-robots-tag"), /noindex/, path);
     assert.match(await response.text(), /archive/, path);
   }
 });
@@ -50,6 +55,7 @@ test("serves versioned JSON API aliases with cache headers", async () => {
   assert.equal(index.status, 200);
   assert.match(index.headers.get("content-type"), /application\/json/);
   assert.match(index.headers.get("cache-control"), /max-age=300/);
+  assert.match(index.headers.get("x-robots-tag"), /noindex/);
   assert.equal(index.headers.get("access-control-allow-origin"), "*");
   assert.deepEqual(await index.json(), { totals: { tweets: 1 } });
 
@@ -82,4 +88,24 @@ test("serves health, media cache headers, 404s, and method limits", async () => 
   const head = await request("/v1/index.json", { method: "HEAD" });
   assert.equal(head.status, 200);
   assert.equal(await head.text(), "");
+  assert.match(head.headers.get("x-robots-tag"), /noindex/);
+
+  const robots = await request("/robots.txt");
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get("content-type"), /text\/plain/);
+  assert.match(robots.headers.get("x-robots-tag"), /noindex/);
+});
+
+test("ships a history notice banner and a disallow-all robots policy", () => {
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.match(html, /class="history-banner"/);
+  assert.match(html, /Historical opinions, positions, and musings do not reflect current opinions/);
+  assert.match(html, /renewal of the human spirit/);
+  assert.match(html, /<meta name="robots" content="noindex, nofollow, noarchive/);
+
+  const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
+  assert.match(robots, /^User-agent: \*\nDisallow: \/$/m);
+  for (const bot of ["Googlebot", "Bingbot", "GPTBot", "ClaudeBot", "CCBot", "PerplexityBot"]) {
+    assert.match(robots, new RegExp("User-agent: " + bot + "\\nDisallow: /"));
+  }
 });
