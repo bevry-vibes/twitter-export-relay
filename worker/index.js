@@ -18,7 +18,7 @@ function securityHeaders(contentType = "") {
     "Cross-Origin-Resource-Policy": "same-origin",
   };
   if (contentType.includes("text/html")) {
-    headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: https://pbs.twimg.com; media-src 'self' https://pbs.twimg.com https://video.twimg.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data: https://pbs.twimg.com; media-src 'self' https://pbs.twimg.com https://video.twimg.com; style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
   }
   return headers;
 }
