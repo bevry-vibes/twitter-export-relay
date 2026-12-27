@@ -63,14 +63,16 @@ test("tweet normalizer keeps entities, media, replies, quotes, and retweets", ()
 });
 
 test("legacy archived page parser extracts the main tweet and replies", () => {
-  const html = `<div class="permalink-tweet" data-tweet-id="100" data-screen-name="balupton" data-name="Benjamin Lupton" data-user-id="1"><p class="js-tweet-text tweet-text">Hello &amp; welcome <a href="#">#tag</a></p><a class="tweet-timestamp" href="/balupton/status/100">time</a><span data-time-ms="1411538658000"></span></div><div class="descendant" data-tweet-id="200" data-screen-name="friend" data-name="Friend Name" data-user-id="2" data-has-parent-tweet="true"><p class="js-tweet-text tweet-text">Reply text</p><span data-time-ms="1411539000000"></span></div>`;
+  const html = `<div class="permalink-tweet" data-tweet-id="100" data-conversation-id="50" data-screen-name="balupton" data-name="Benjamin Lupton" data-user-id="1"><p class="js-tweet-text tweet-text">Hello &amp; welcome <a href="#">#tag</a></p><a class="tweet-timestamp" href="/balupton/status/100">time</a><span data-time-ms="1411538658000"></span></div><div class="descendant" data-tweet-id="200" data-conversation-id="50" data-screen-name="friend" data-name="Friend Name" data-user-id="2" data-has-parent-tweet="true"><p class="js-tweet-text tweet-text">Reply text</p><span data-time-ms="1411539000000"></span></div>`;
   const parsed = parseLegacyTweetPage(html, "100");
   assert.equal(parsed.main.id, "100");
   assert.equal(parsed.main.text, "Hello & welcome #tag");
   assert.equal(parsed.main.author.screenName, "balupton");
+  assert.equal(parsed.main.conversationId, "50");
   assert.equal(parsed.replies.length, 1);
   assert.equal(parsed.replies[0].author.screenName, "friend");
   assert.equal(parsed.replies[0].text, "Reply text");
+  assert.equal(parsed.replies[0].conversationId, "50");
   assert.equal(parseArchivedTweetPage("<html>empty</html>"), null);
 });
 
@@ -87,6 +89,11 @@ test("generated archive snapshot is complete and excludes private messages", () 
   assert.ok(tweets.every((tweet) => tweet.archive && Array.isArray(tweet.archive.seenIn)));
   assert.ok(tweets.every((tweet) => tweet.archive.deleted === !tweet.archive.presentInLatest));
   assert.ok(Array.isArray(external));
+  const threadContext = new Map(external.map((tweet) => [String(tweet.id), tweet]));
+  assert.equal(threadContext.get("1018875002798690304")?.author?.screenName, "AaronMLB");
+  assert.equal(threadContext.get("1019241005877473280")?.author?.screenName, "ktorn");
+  assert.equal(threadContext.get("1019246509987115008")?.author?.screenName, "AaronMLB");
+  assert.equal(threadContext.get("1055882493373661184")?.author?.screenName, "AnCapWI");
   assert.equal(snapshot.privacy.dmsExcluded, true);
   const text = JSON.stringify({ snapshot, tweets, external }).toLowerCase();
   assert.ok(!text.includes("direct-message.js"));

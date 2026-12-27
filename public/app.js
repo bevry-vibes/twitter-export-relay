@@ -2,6 +2,8 @@ const state = {
   index: null,
   tweets: [],
   external: new Map(),
+  externalLoaded: false,
+  externalPromise: null,
   byId: new Map(),
   children: new Map(),
   filtered: [],
@@ -348,6 +350,11 @@ function openThread(id, options = {}) {
   }
   const close = $("close-thread");
   if (close) close.focus({ preventScroll: true });
+  if (!state.externalLoaded) {
+    loadExternalTweets().then(() => {
+      if (state.openThreadId === tweetId) renderThread(tweetId);
+    });
+  }
 }
 
 function closeThread(options = {}) {
@@ -501,6 +508,7 @@ function renderEnrichmentNote(enrichment) {
   parts.push(`${formatNumber(summary.pagesParsed || 0)} archived page${summary.pagesParsed === 1 ? "" : "s"} parsed`);
   parts.push(`${formatNumber(summary.capturesFound || 0)} capture${summary.capturesFound === 1 ? "" : "s"} found`);
   parts.push(`${formatNumber(summary.externalTweets || summary.externalTweetsCount || enrichment.externalTweets || 0)} thread context tweet${Number(summary.externalTweets || enrichment.externalTweets || 0) === 1 ? "" : "s"}`);
+  if (summary.fxtwitter?.conversations) parts.push(`${formatNumber(summary.fxtwitter.conversations)} X conversation${summary.fxtwitter.conversations === 1 ? "" : "s"}`);
   if (summary.wildcard?.status && summary.wildcard.status !== "skipped") parts.push(`Wayback wildcard: ${summary.wildcard.status}`);
   if (summary.arquivoWildcard?.status && summary.arquivoWildcard.status !== "skipped") parts.push(`Arquivo.pt wildcard: ${summary.arquivoWildcard.status}`);
   if (summary.failures) parts.push(`${formatNumber(summary.failures)} archive request failure${summary.failures === 1 ? "" : "s"}`);
@@ -866,10 +874,27 @@ function buildThreadIndex() {
   for (const tweet of state.external.values()) addChild(tweet.inReplyToStatusId || tweet.threadId || tweet.contextTweetId, tweet);
 }
 
+function loadExternalTweets() {
+  if (state.externalLoaded) return Promise.resolve(state.external);
+  if (!state.externalPromise) {
+    state.externalPromise = fetch("/v1/external-tweets.json")
+      .then((response) => response.ok ? response.json() : [])
+      .catch(() => [])
+      .then((external) => {
+        state.external = new Map((Array.isArray(external) ? external : []).map((tweet) => [String(tweet.id), tweet]));
+        state.externalLoaded = true;
+        state.externalPromise = null;
+        buildThreadIndex();
+        return state.external;
+      });
+  }
+  return state.externalPromise;
+}
+
 async function init() {
   wireEvents();
   try {
-    const [index, tweets, external] = await Promise.all([
+    const [index, tweets] = await Promise.all([
       fetch("/v1/index.json").then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status} for archive index`);
         return response.json();
@@ -878,12 +903,10 @@ async function init() {
         if (!response.ok) throw new Error(`HTTP ${response.status} for tweets`);
         return response.json();
       }),
-      fetch("/v1/external-tweets.json").then((response) => response.ok ? response.json() : []).catch(() => []),
     ]);
     state.index = index;
     state.tweets = Array.isArray(tweets) ? tweets : [];
     state.byId = new Map(state.tweets.map((tweet) => [String(tweet.id), tweet]));
-    state.external = new Map((Array.isArray(external) ? external : []).map((tweet) => [String(tweet.id), tweet]));
     buildThreadIndex();
     renderHeader();
     renderStats();
@@ -891,7 +914,14 @@ async function init() {
     normalizeState();
     applyFilters();
     const pathMatch = location.pathname.match(/^\/t\/(\d+)\/?$/);
-    if (pathMatch) openThread(pathMatch[1], { push: false });
+    if (pathMatch) {
+      await loadExternalTweets();
+      openThread(pathMatch[1], { push: false });
+    } else {
+      loadExternalTweets().then(() => {
+        if (!state.openThreadId) renderTweets();
+      });
+    }
     const yearMatch = location.pathname.match(/^\/year\/(\d{4})\/?$/);
     if (yearMatch) {
       state.filters.year = yearMatch[1];

@@ -3,20 +3,40 @@
 // Only public tweet pages are fetched. No account credentials are used.
 
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const PUBLIC_DATA = join(ROOT, "public", "data");
 const ENRICHMENT_PATH = join(ROOT, "data", "enrichment.json");
 const CACHE_DIR = join(ROOT, ".cache", "enrich");
 const USER_AGENT = "twitter-export-relay/0.1 (+https://github.com/bevry-vibes/twitter-export-relay)";
-const FETCH_DELAY_MS = 250;
+const FETCH_DELAY_MS = 200;
 
 export function parseArgs(argv = process.argv.slice(2)) {
-  const args = { limit: 120, contextLimit: 60, maxCaptures: 2, refresh: false, quiet: false, wildcard: true, apiLimit: 60, apiMaxPages: 2 };
+  const args = {
+    limit: 120,
+    contextLimit: 60,
+    maxCaptures: 2,
+    refresh: false,
+    quiet: false,
+    wildcard: true,
+    apiLimit: 60,
+    apiMaxPages: 2,
+    fxStatusLimit: 100,
+    concurrency: 8,
+    all: false,
+    skipArchives: false,
+    skipFxStatus: false,
+    skipConversations: false,
+    withArquivo: false,
+    archiveLive: false,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const value = argv[i];
     if (value === "--limit" && argv[i + 1]) args.limit = Math.max(0, Number(argv[++i]) || 0);
@@ -27,6 +47,14 @@ export function parseArgs(argv = process.argv.slice(2)) {
     else if (value === "--no-wildcard") args.wildcard = false;
     else if (value === "--api-limit" && argv[i + 1]) args.apiLimit = Math.max(0, Number(argv[++i]) || 0);
     else if (value === "--api-max-pages" && argv[i + 1]) args.apiMaxPages = Math.max(1, Number(argv[++i]) || 1);
+    else if (value === "--fx-status-limit" && argv[i + 1]) args.fxStatusLimit = Math.max(0, Number(argv[++i]) || 0);
+    else if (value === "--concurrency" && argv[i + 1]) args.concurrency = Math.max(1, Math.min(24, Number(argv[++i]) || 8));
+    else if (value === "--all") args.all = true;
+    else if (value === "--skip-archives") args.skipArchives = true;
+    else if (value === "--skip-fx-status") args.skipFxStatus = true;
+    else if (value === "--skip-conversations") args.skipConversations = true;
+    else if (value === "--with-arquivo") args.withArquivo = true;
+    else if (value === "--archive-live") args.archiveLive = true;
   }
   return args;
 }
@@ -39,10 +67,18 @@ function cachePath(key, extension = ".txt") {
 }
 
 async function fetchCached(url, options = {}) {
-  const { cacheKey = url, extension = ".txt", refresh = false, timeoutMs = 30000, retries = 2, headers = {} } = options;
+  const {
+    cacheKey = url,
+    extension = ".txt",
+    refresh = false,
+    timeoutMs = 30000,
+    retries = 2,
+    allowedStatuses = [],
+    delayMs = FETCH_DELAY_MS,
+  } = options;
   const path = cachePath(cacheKey, extension);
   if (!refresh && existsSync(path)) {
-    return { text: readFileSync(path, "utf8"), fromCache: true };
+    return { text: readFileSync(path, "utf8"), fromCache: true, status: null };
   }
   let lastError = null;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
@@ -52,21 +88,25 @@ async function fetchCached(url, options = {}) {
       const args = ["-sS", "-L", "--compressed", "--max-time", String(maxSeconds), "-A", USER_AGENT, "-H", "Accept: text/html,application/json,application/xml;q=0.9,*/*;q=0.8", "-w", marker + "%{http_code}", url];
       let output;
       try {
-        output = execFileSync("curl", args, { encoding: "utf8", maxBuffer: 40 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+        const result = await execFileAsync("curl", args, { encoding: "utf8", maxBuffer: 40 * 1024 * 1024 });
+        output = result.stdout;
       } catch (error) {
-        throw new Error("curl failed: " + (error?.stderr || error?.message || String(error)).toString().trim().slice(0, 180));
+        const detail = error?.stderr || error?.stdout || error?.message || String(error);
+        throw new Error("curl failed: " + String(detail).toString().trim().slice(0, 180));
       }
       const markerIndex = output.lastIndexOf(marker);
       if (markerIndex < 0) throw new Error("missing curl status");
       const status = Number(output.slice(markerIndex + marker.length).trim());
       const text = output.slice(0, markerIndex);
-      if (!Number.isFinite(status) || status < 200 || status >= 300) throw new Error("HTTP " + status);
+      if (!Number.isFinite(status)) throw new Error("invalid HTTP status");
+      const ok = status >= 200 && status < 300;
+      if (!ok && !allowedStatuses.includes(status)) throw new Error("HTTP " + status);
       if (/Internet Archive: Temporarily Offline/i.test(text)) throw new Error("archive offline");
       if (!refresh) {
         mkdirSync(CACHE_DIR, { recursive: true });
         writeFileSync(path, text);
       }
-      await sleep(FETCH_DELAY_MS);
+      if (delayMs > 0) await sleep(delayMs);
       return { text, fromCache: false, status };
     } catch (error) {
       lastError = error;
@@ -74,6 +114,21 @@ async function fetchCached(url, options = {}) {
     }
   }
   throw lastError || new Error("request failed");
+}
+
+async function mapPool(items, concurrency, worker) {
+  let nextIndex = 0;
+  const list = Array.from(items);
+  const count = Math.max(1, Math.min(Number(concurrency) || 1, list.length || 1));
+  const runners = Array.from({ length: count }, async () => {
+    while (true) {
+      const index = nextIndex;
+      nextIndex += 1;
+      if (index >= list.length) return;
+      await worker(list[index], index);
+    }
+  });
+  await Promise.all(runners);
 }
 
 export function decodeHtml(value) {
@@ -111,6 +166,7 @@ function extractLegacyTweet(block, tag) {
   const screenName = (tag.match(/data-screen-name="([^"]*)"/) || [])[1] || null;
   const name = decodeHtml((tag.match(/data-name="([^"]*)"/) || [])[1] || "");
   const userId = (tag.match(/data-user-id="([^"]*)"/) || [])[1] || null;
+  const conversationId = (tag.match(/data-conversation-id="(\d+)"/) || block.match(/data-conversation-id="(\d+)"/) || [])[1] || null;
   const textMatch = block.match(/<p[^>]*class="[^"]*js-tweet-text[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
   const text = textMatch ? stripTags(textMatch[1]) : "";
   const timeMsMatch = block.match(/data-time-ms="(\d+)"/);
@@ -141,7 +197,7 @@ function extractLegacyTweet(block, tag) {
       displayUrl: null,
     };
   });
-  const parent = /data-has-parent-tweet="true"/.test(tag);
+  const parent = /data-(?:has-parent-tweet|is-reply-to)="true"/.test(tag);
   return {
     id,
     author: {
@@ -154,6 +210,7 @@ function extractLegacyTweet(block, tag) {
     media,
     url: screenName ? `https://twitter.com/${screenName}/status/${id}` : `https://twitter.com/i/status/${id}`,
     hasParent: parent,
+    conversationId,
   };
 }
 
@@ -223,8 +280,8 @@ export function parseArchivedTweetPage(html, requestedId = null) {
 
 function normalizeCaptureRow(provider, row, targetUrl) {
   const timestamp = String(row.timestamp || row[0] || "");
-  const originalUrl = String(row.original || row.url || targetUrl);
-  const statusCode = String(row.statuscode || row.status || "200");
+  const originalUrl = String(row.original || row.url || row[1] || targetUrl);
+  const statusCode = String(row.statuscode || row.status || row[2] || "200");
   if (!timestamp || !originalUrl) return null;
   if (statusCode !== "200" && statusCode !== "-") return null;
   const archiveUrl = provider === "wayback"
@@ -244,7 +301,7 @@ async function fetchWaybackCdx(targetUrl, options = {}) {
     limit: String(options.limit || 20),
   });
   if (options.collapse) params.set("collapse", "urlkey");
-  const url = `https://web.archive.org/cdx/search/cdx?${params.toString()}`;
+  const url = `http://web.archive.org/cdx/search/cdx?${params.toString().replace(/\*/g, "%2A")}`;
   const { text } = await fetchCached(url, { cacheKey: "cdx:wayback:" + targetUrl + ":" + (options.limit || 20), extension: ".json", refresh: options.refresh, timeoutMs: options.timeoutMs || 20000, retries: options.retries ?? 0 });
   if (!text.trim().startsWith("[")) throw new Error("Wayback CDX non-JSON response");
   const rows = JSON.parse(text);
@@ -269,7 +326,7 @@ async function fetchArquivoCdx(targetUrl, options = {}) {
 
 async function fetchArchivePage(capture, options = {}) {
   const playbackUrl = capture.provider === "wayback"
-    ? `https://web.archive.org/web/${capture.timestamp}id_/${capture.originalUrl}`
+    ? `http://web.archive.org/web/${capture.timestamp}id_/${capture.originalUrl}`
     : capture.provider === "arquivo"
       ? `https://arquivo.pt/wayback/${capture.timestamp}id_/${capture.originalUrl}`
       : capture.originalUrl;
@@ -302,6 +359,7 @@ function mediaFromTweet(tweet) {
 function toExternalTweet(tweet, capture, source, context = {}) {
   return {
     id: tweet.id,
+    source: source || "wayback",
     author: {
       id: tweet.author?.id || null,
       screenName: tweet.author?.screenName || null,
@@ -313,7 +371,9 @@ function toExternalTweet(tweet, capture, source, context = {}) {
     url: tweet.url,
     hasParent: Boolean(tweet.hasParent),
     inReplyToStatusId: context.parentId || null,
+    inReplyToScreenName: context.parentScreen || null,
     threadId: context.threadId || null,
+    conversationId: tweet.conversationId || context.threadId || null,
     captures: capture ? [{
       provider: capture.provider,
       timestamp: capture.timestamp,
@@ -396,19 +456,6 @@ function selectCandidates(tweets, limit) {
   return selected;
 }
 
-function selectContextCandidates(tweets, limit) {
-  if (limit <= 0) return [];
-  const ownIds = new Set(tweets.map((tweet) => tweet.id));
-  const weights = new Map();
-  for (const tweet of tweets) {
-    for (const id of [tweet.inReplyToStatusId, tweet.quotedStatusId, tweet.retweet?.id]) {
-      if (!id || ownIds.has(id)) continue;
-      weights.set(id, (weights.get(id) || 0) + 1 + (Number(tweet.metrics?.favorites) || 0) / 100);
-    }
-  }
-  return [...weights.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => id);
-}
-
 function parseFxDate(status) {
   if (status.created_timestamp) {
     const ms = Number(status.created_timestamp) * 1000;
@@ -419,7 +466,10 @@ function parseFxDate(status) {
 
 function fxMedia(status) {
   const media = [];
-  for (const photo of (status.media && status.media.photos) || []) {
+  const source = status.media || {};
+  const photos = Array.isArray(source.photos) ? source.photos : [];
+  const videos = Array.isArray(source.videos) ? source.videos : [];
+  for (const photo of photos) {
     const url = photo.url || photo.url_original || null;
     if (!url) continue;
     const clean = String(url).split("?")[0];
@@ -435,7 +485,7 @@ function fxMedia(status) {
       altText: photo.altText || photo.alt_text || null,
     });
   }
-  for (const video of (status.media && status.media.videos) || []) {
+  for (const video of videos) {
     const url = video.url || video.thumbnail_url || null;
     if (!url) continue;
     media.push({
@@ -452,11 +502,32 @@ function fxMedia(status) {
   return media;
 }
 
+function fxParent(status) {
+  const replyingTo = status.replying_to;
+  if (replyingTo && typeof replyingTo === "object") {
+    return {
+      id: replyingTo.status ? String(replyingTo.status) : null,
+      screenName: replyingTo.screen_name || null,
+    };
+  }
+  if (typeof replyingTo === "string" && replyingTo) {
+    return {
+      id: status.replying_to_status ? String(status.replying_to_status) : null,
+      screenName: replyingTo,
+    };
+  }
+  if (status.replying_to_status) {
+    return { id: String(status.replying_to_status), screenName: null };
+  }
+  return { id: null, screenName: null };
+}
+
 function fxStatusToExternal(status, context = {}) {
   const author = status.author || {};
-  const screenName = author.screen_name || null;
-  const parentId = (status.replying_to && status.replying_to.status) || context.parentId || null;
-  const parentScreen = (status.replying_to && status.replying_to.screen_name) || null;
+  const screenName = author.screen_name || context.screenName || null;
+  const parent = fxParent(status);
+  const parentId = parent.id || context.parentId || null;
+  const parentScreen = parent.screenName || context.parentScreen || null;
   const url = status.url || (screenName ? "https://twitter.com/" + screenName + "/status/" + status.id : null);
   return {
     id: String(status.id),
@@ -474,9 +545,10 @@ function fxStatusToExternal(status, context = {}) {
     inReplyToStatusId: parentId,
     inReplyToScreenName: parentScreen,
     threadId: context.threadId || null,
+    conversationId: context.threadId || null,
     metrics: {
       favorites: Number(status.likes) || 0,
-      retweets: Number(status.reposts) || 0,
+      retweets: Number(status.reposts ?? status.retweets) || 0,
       replies: Number(status.replies) || 0,
       quotes: Number(status.quotes) || 0,
     },
@@ -488,6 +560,59 @@ function fxStatusToExternal(status, context = {}) {
       source: "fxtwitter",
     }] : [],
   };
+}
+
+function mergeExternalTweet(externalTweets, record) {
+  if (!record || !record.id || !record.text) return { added: false, updated: false };
+  const existing = externalTweets.get(record.id);
+  if (!existing) {
+    externalTweets.set(record.id, record);
+    return { added: true, updated: false };
+  }
+  let updated = false;
+  existing.author = existing.author || {};
+  for (const key of ["id", "screenName", "name", "avatar"]) {
+    if (!existing.author[key] && record.author && record.author[key]) {
+      existing.author[key] = record.author[key];
+      updated = true;
+    }
+  }
+  for (const key of ["createdAt", "url", "inReplyToStatusId", "inReplyToScreenName", "threadId", "conversationId", "source"]) {
+    if (!existing[key] && record[key]) {
+      existing[key] = record[key];
+      updated = true;
+    }
+  }
+  if (!existing.text && record.text) {
+    existing.text = record.text;
+    updated = true;
+  }
+  if (!existing.hasParent && record.hasParent) {
+    existing.hasParent = true;
+    updated = true;
+  }
+  if (record.media && record.media.length && !(existing.media && existing.media.length)) {
+    existing.media = record.media;
+    updated = true;
+  }
+  if (record.metrics) {
+    existing.metrics = existing.metrics || {};
+    for (const [key, value] of Object.entries(record.metrics)) {
+      if (Number(existing.metrics[key] || 0) === 0 && Number(value || 0) !== 0) {
+        existing.metrics[key] = value;
+        updated = true;
+      }
+    }
+  }
+  existing.captures = Array.isArray(existing.captures) ? existing.captures : [];
+  for (const capture of record.captures || []) {
+    const duplicate = existing.captures.some((item) => item.provider === capture.provider && item.archiveUrl === capture.archiveUrl);
+    if (!duplicate) {
+      existing.captures.push(capture);
+      updated = true;
+    }
+  }
+  return { added: false, updated };
 }
 
 async function fetchFxConversation(seedId, options = {}) {
@@ -505,13 +630,13 @@ async function fetchFxConversation(seedId, options = {}) {
       refresh: options.refresh,
       timeoutMs: 30000,
       retries: 1,
+      allowedStatuses: [401, 404],
+      delayMs: options.delayMs ?? 120,
     });
     let json;
-    try { json = JSON.parse(text); } catch { throw new Error("invalid FxTwitter JSON"); }
+    try { json = JSON.parse(text); } catch { throw new Error("invalid FxTwitter conversation JSON"); }
     pages.push(json);
-    if (!json || !json.status || (json.code && json.code !== 200)) {
-      break;
-    }
+    if (!json || !json.status || (json.code && json.code !== 200)) break;
     const items = [...(json.thread || []), ...(json.replies || [])];
     let newCount = 0;
     for (const item of items) {
@@ -531,69 +656,253 @@ async function fetchFxConversation(seedId, options = {}) {
   return pages;
 }
 
-async function enrichFxTwitter({ tweets, ownById, externalTweets, summary, args, onProgress }) {
-  const fxSummary = { seeds: 0, conversations: 0, pages: 0, externalAdded: 0, failures: 0, errors: [] };
-  const scored = tweets
-    .filter((tweet) => !tweet.archive?.recoveredFromArchives)
-    .map((tweet) => ({
-      tweet,
-      score: (Number(tweet.metrics?.favorites) || 0) * 5
-        + (Number(tweet.metrics?.retweets) || 0) * 3
-        + (tweet.inReplyToStatusId ? 2 : 0),
-    }))
-    .sort((a, b) => b.score - a.score || String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+async function enrichFxConversations({ tweets, ownById, externalTweets, contextTargets, summary, args, onProgress }) {
   const seeds = new Map();
-  for (const row of scored) {
-    const tweet = row.tweet;
-    if (tweet.inReplyToStatusId) seeds.set(tweet.inReplyToStatusId, { seedId: tweet.inReplyToStatusId, rootOwnId: tweet.id, kind: "parent" });
-    else if (tweet.archive?.presentInLatest) seeds.set(tweet.id, { seedId: tweet.id, rootOwnId: tweet.id, kind: "own" });
-    if (seeds.size >= args.apiLimit) break;
+  if (!args.skipFxStatus) {
+    for (const target of contextTargets) {
+      const kind = target.kinds.includes("parent") ? "parent" : "other";
+      seeds.set(target.id, { seedId: target.id, kind });
+    }
   }
-  fxSummary.seeds = seeds.size;
-  let processed = 0;
-  for (const seed of seeds.values()) {
-    processed += 1;
+  const presentOwn = tweets
+    .filter((tweet) => tweet.archive?.presentInLatest)
+    .sort((a, b) => (Number(b.metrics?.favorites) || 0) - (Number(a.metrics?.favorites) || 0));
+  for (const tweet of presentOwn) {
+    if (!seeds.has(tweet.id)) seeds.set(tweet.id, { seedId: tweet.id, kind: "own-present" });
+  }
+  let seedList = [...seeds.values()];
+  if (!args.all && args.apiLimit >= 0) seedList = seedList.slice(0, args.apiLimit);
+  const fxSummary = {
+    seeds: seedList.length,
+    conversations: 0,
+    live: 0,
+    pages: 0,
+    externalAdded: 0,
+    externalUpdated: 0,
+    failures: 0,
+    missing: 0,
+    errors: [],
+  };
+  let done = 0;
+  let lastSave = Date.now();
+  const maybeSave = () => {
+    done += 1;
+    if (!onProgress) return;
+    if (done % 25 === 0 || Date.now() - lastSave > 12000) {
+      lastSave = Date.now();
+      summary.externalTweets = externalTweets.size;
+      onProgress();
+    }
+  };
+  await mapPool(seedList, Math.min(args.concurrency, 10), async (seed) => {
     try {
       const pages = await fetchFxConversation(seed.seedId, { maxPages: args.apiMaxPages, refresh: args.refresh });
-      fxSummary.conversations += 1;
-      fxSummary.pages += pages.length;
-      const rootThreadId = pages.find((page) => page.thread && page.thread[0])?.thread?.[0]?.id || seed.seedId;
+      if (!pages.length || !pages[0].status) {
+        fxSummary.missing += 1;
+      } else {
+        fxSummary.live += 1;
+        fxSummary.conversations += 1;
+        fxSummary.pages += pages.length;
+      }
+      const threadFirst = pages.find((page) => Array.isArray(page.thread) && page.thread.length)?.thread[0];
+      const rootThreadId = String(threadFirst?.id || seed.seedId);
       const seenLocal = new Set();
       for (const page of pages) {
-        const items = [...(page.thread || []), ...(page.replies || [])];
+        const items = seed.kind === "other"
+          ? [page.status].filter(Boolean)
+          : [page.status, ...(page.thread || []), ...(page.replies || [])].filter(Boolean);
         for (const status of items) {
           if (!status || !status.id || status.type === "tombstone") continue;
           const id = String(status.id);
           if (seenLocal.has(id)) continue;
           seenLocal.add(id);
           const screenName = status.author && status.author.screen_name ? String(status.author.screen_name).toLowerCase() : "";
-          if (screenName === "balupton" || ownById.has(id)) continue;
+          if (!screenName || screenName === "balupton" || ownById.has(id)) continue;
+          if (!status.text) continue;
+          const inReplies = Array.isArray(page.replies) && page.replies.includes(status);
+          const parent = fxParent(status);
           const context = {
-            parentId: (status.replying_to && status.replying_to.status) || (Array.isArray(page.replies) && page.replies.includes(status) ? seed.seedId : null),
-            threadId: String(rootThreadId),
+            parentId: parent.id || (inReplies ? seed.seedId : null),
+            parentScreen: parent.screenName || (inReplies ? null : null),
+            threadId: seed.kind === "other" ? null : rootThreadId,
           };
           const record = fxStatusToExternal(status, context);
-          if (externalTweets.has(id)) {
-            const existing = externalTweets.get(id);
-            if (!existing.inReplyToStatusId && record.inReplyToStatusId) existing.inReplyToStatusId = record.inReplyToStatusId;
-            if (!existing.threadId && record.threadId) existing.threadId = record.threadId;
-            if (!existing.author?.avatar && record.author?.avatar) existing.author.avatar = record.author.avatar;
-            if (!existing.captures.some((entry) => entry.provider === "fxtwitter")) existing.captures.push(...record.captures);
-          } else {
-            externalTweets.set(id, record);
-            fxSummary.externalAdded += 1;
-          }
+          const result = mergeExternalTweet(externalTweets, record);
+          if (result.added) fxSummary.externalAdded += 1;
+          else if (result.updated) fxSummary.externalUpdated += 1;
         }
       }
     } catch (error) {
       fxSummary.failures += 1;
-      fxSummary.errors.push("fxtwitter " + seed.seedId + ": " + error.message);
+      if (fxSummary.errors.length < 50) fxSummary.errors.push("fxtwitter conversation " + seed.seedId + ": " + error.message);
     }
-    if (onProgress) onProgress();
-  }
-  fxSummary.errors = fxSummary.errors.slice(0, 25);
+    maybeSave();
+  });
   summary.fxtwitter = fxSummary;
-  summary.providers = ["wayback", "arquivo", "archive.today", "fxtwitter"];
+  summary.externalTweets = externalTweets.size;
+  if (onProgress) onProgress();
+  return fxSummary;
+}
+
+function buildContextTargets(tweets) {
+  const ownIds = new Set(tweets.map((tweet) => tweet.id));
+  const map = new Map();
+  const add = (id, screenName, kind, tweet) => {
+    if (!id || ownIds.has(id)) return;
+    const key = String(id);
+    if (!map.has(key)) {
+      map.set(key, { id: key, screenName: null, kinds: [], weight: 0, ownTweetIds: [] });
+    }
+    const row = map.get(key);
+    if (screenName && !row.screenName) row.screenName = String(screenName).replace(/^@/, "");
+    if (!row.kinds.includes(kind)) row.kinds.push(kind);
+    if (tweet && !row.ownTweetIds.includes(tweet.id)) row.ownTweetIds.push(tweet.id);
+    row.weight += 1 + (Number(tweet?.metrics?.favorites) || 0) / 100;
+  };
+  for (const tweet of tweets) {
+    if (tweet.inReplyToStatusId) add(tweet.inReplyToStatusId, tweet.inReplyToScreenName, "parent", tweet);
+    if (tweet.quotedStatusId) add(tweet.quotedStatusId, tweet.quotedScreenName, "quote", tweet);
+    if (tweet.retweet?.id) add(tweet.retweet.id, tweet.retweet.author, "retweet", tweet);
+  }
+  return [...map.values()].sort((a, b) => b.weight - a.weight || String(b.id).localeCompare(String(a.id)));
+}
+
+async function enrichArchives({ candidates, wildcardIds, arquivoIds, ownById, captures, recoveredOwn, externalTweets, summary, args, onProgress }) {
+  const list = [...candidates.values()].filter((candidate) => {
+    if (args.refresh) return true;
+    const existingCapture = captures[candidate.id];
+    const alreadyDone = existingCapture && existingCapture.some((entry) => entry.status === "parsed" || entry.status === "meta");
+    return !alreadyDone;
+  });
+  let done = 0;
+  let lastSave = Date.now();
+  await mapPool(list, args.concurrency, async (candidate) => {
+    const { id, kind, screenName } = candidate;
+    const own = kind === "own";
+    summary.queried += 1;
+    try {
+      const targetScreen = own ? "balupton" : (screenName || "i");
+      const targetUrl = `twitter.com/${targetScreen}/status/${id}`;
+      const found = [];
+      if (wildcardIds.has(id)) found.push(wildcardIds.get(id));
+      if (arquivoIds.has(id)) found.push(arquivoIds.get(id));
+      if (!found.length) {
+        try {
+          const rows = await fetchWaybackCdx(targetUrl, { refresh: args.refresh, retries: 2 });
+          found.push(...rows);
+        } catch (error) {
+          summary.failures += 1;
+          if (summary.errors.length < 100) summary.errors.push("wayback cdx " + id + ": " + error.message);
+        }
+        if (!found.length && args.withArquivo) {
+          try {
+            const rows = await fetchArquivoCdx(targetUrl, { refresh: args.refresh });
+            found.push(...rows);
+          } catch (error) {
+            summary.failures += 1;
+            if (summary.errors.length < 100) summary.errors.push("arquivo cdx " + id + ": " + error.message);
+          }
+        }
+      }
+      const uniqueFound = [];
+      const seenCap = new Set();
+      for (const capture of found) {
+        const key = capture.provider + ":" + capture.timestamp + ":" + capture.originalUrl;
+        if (seenCap.has(key)) continue;
+        seenCap.add(key);
+        uniqueFound.push(capture);
+      }
+      uniqueFound.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+      const selectedCaptures = uniqueFound.slice(0, args.maxCaptures);
+      if (selectedCaptures.length) {
+        summary.capturesFound += selectedCaptures.length;
+        const entries = [];
+        for (const capture of selectedCaptures) {
+          const page = await fetchArchivePage(capture, { refresh: args.refresh });
+          if (!page.html) {
+            summary.failures += 1;
+            continue;
+          }
+          summary.pagesFetched += 1;
+          const parsed = parseArchivedTweetPage(page.html, id);
+          if (!parsed || !parsed.main || !parsed.main.text) {
+            continue;
+          }
+          summary.pagesParsed += 1;
+          const main = parsed.main;
+          const mainAuthor = (main.author?.screenName || "").toLowerCase();
+          const isOwnMain = own && main.id === id && mainAuthor === "balupton";
+          if (isOwnMain) {
+            if (!ownById.has(id)) {
+              if (main.createdAt && main.text) {
+                const record = toOwnTweet(main, capture, "wayback");
+                recoveredOwn.set(id, record);
+                ownById.set(id, record);
+                summary.ownRecovered += 1;
+              }
+            } else {
+              const record = ownById.get(id);
+              if (!record.text && main.text) record.text = main.text;
+            }
+          }
+          const externalIds = [];
+          const recordExternal = (tweet, context = {}) => {
+            if (!tweet || tweet.id === id) return;
+            if (ownById.has(tweet.id) || (tweet.author?.screenName || "").toLowerCase() === "balupton") return;
+            if (!externalTweets.has(tweet.id)) {
+              const record = toExternalTweet(tweet, capture, "wayback", context);
+              externalTweets.set(tweet.id, record);
+            } else {
+              const existing = externalTweets.get(tweet.id);
+              if (context.parentId && !existing.inReplyToStatusId) existing.inReplyToStatusId = context.parentId;
+              if (context.parentScreen && !existing.inReplyToScreenName) existing.inReplyToScreenName = context.parentScreen;
+              if (context.threadId && !existing.threadId) existing.threadId = context.threadId;
+              if (context.conversationId && !existing.conversationId) existing.conversationId = context.conversationId;
+              existing.captures = Array.isArray(existing.captures) ? existing.captures : [];
+              if (capture && !existing.captures.some((item) => item.provider === capture.provider && item.archiveUrl === capture.archiveUrl)) {
+                existing.captures.push({ provider: capture.provider, timestamp: capture.timestamp, archiveUrl: capture.archiveUrl, source: "wayback" });
+              }
+            }
+            externalIds.push(tweet.id);
+          };
+          if (!isOwnMain && mainAuthor && mainAuthor !== "balupton") {
+            recordExternal(main, { parentId: null, threadId: null, conversationId: main.conversationId || null });
+          }
+          const focal = own ? ownById.get(id) : null;
+          const focalDate = focal?.createdAt || main.createdAt;
+          const focalParentId = focal?.inReplyToStatusId || null;
+          for (const reply of parsed.replies || []) {
+            let parentId = isOwnMain ? id : (main.id || id);
+            const threadId = main.conversationId || id;
+            if (reply.id === focalParentId) parentId = null;
+            else if (own && focalDate && reply.createdAt && String(reply.createdAt) < String(focalDate)) parentId = null;
+            recordExternal(reply, { parentId, threadId });
+          }
+          entries.push({
+            ...capture,
+            status: "parsed",
+            parsedMain: { id: main.id, author: main.author?.screenName || null, text: main.text, createdAt: main.createdAt, media: main.media?.length || 0 },
+            externalIds,
+          });
+        }
+        if (entries.length) captures[id] = entries;
+      }
+    } catch (error) {
+      summary.failures += 1;
+      if (summary.errors.length < 100) summary.errors.push("archive " + id + ": " + error.message);
+    }
+    done += 1;
+    summary.externalTweets = externalTweets.size;
+    summary.ownRecovered = recoveredOwn.size;
+    if (!args.quiet && done % 100 === 0) {
+      console.log("  archive", done + "/" + list.length, "captures", summary.capturesFound, "external", externalTweets.size);
+    }
+    if (onProgress && (done % 50 === 0 || Date.now() - lastSave > 15000)) {
+      lastSave = Date.now();
+      onProgress();
+    }
+  });
+  if (onProgress) onProgress();
 }
 
 async function main() {
@@ -607,16 +916,23 @@ async function main() {
     try { previous = JSON.parse(readFileSync(ENRICHMENT_PATH, "utf8")); } catch {}
   }
   mkdirSync(CACHE_DIR, { recursive: true });
-  if (args.refresh && existsSync(CACHE_DIR)) {
-    // Keep the cache directory. Refresh flags bypass cache reads.
-  }
 
+  const previousSummary = previous.summary || {};
   const captures = previous.captures || {};
+  for (const [id, entries] of Object.entries(captures)) {
+    if (!Array.isArray(entries)) {
+      delete captures[id];
+      continue;
+    }
+    const valid = entries.filter((entry) => entry && (entry.status === "parsed" || entry.status === "meta" || !entry.status));
+    if (valid.length) captures[id] = valid;
+    else delete captures[id];
+  }
   const recoveredOwn = new Map((previous.tweets || []).map((tweet) => [tweet.id, tweet]));
   const externalTweets = new Map((previous.externalTweets || []).map((tweet) => [tweet.id, tweet]));
   const summary = {
     generatedAt: new Date().toISOString(),
-    providers: ["wayback", "arquivo", "archive.today"],
+    providers: ["wayback", "fxtwitter"],
     candidates: 0,
     queried: 0,
     capturesFound: 0,
@@ -628,18 +944,44 @@ async function main() {
     errors: [],
     wildcard: { status: "skipped", captures: 0 },
     archiveToday: { status: "not-attempted" },
-    note: "Public archive records add missing tweets and thread replies only when an archived page contains them. No tweet text is guessed.",
+    note: "Public archive records add missing tweets and thread replies only when an archived page or the public X API contains them. No tweet text is guessed.",
+  };
+  if (args.withArquivo) summary.providers.push("arquivo");
+
+  const contextTargets = buildContextTargets(tweets);
+  const targetById = new Map(contextTargets.map((target) => [target.id, target]));
+  const ownCandidates = args.skipArchives || args.limit <= 0 ? [] : (args.all ? tweets.map((tweet) => tweet.id) : selectCandidates(tweets, args.limit));
+  const archiveContextIds = args.skipArchives || args.contextLimit <= 0 && !args.all ? [] : (args.all ? contextTargets.map((target) => target.id) : contextTargets.slice(0, args.contextLimit).map((target) => target.id));
+
+  const saveProgress = () => {
+    summary.generatedAt = new Date().toISOString();
+    summary.externalTweets = externalTweets.size;
+    summary.ownRecovered = recoveredOwn.size;
+    saveEnrichment({ captures, recoveredOwn, externalTweets, summary });
   };
 
-  const ownCandidates = selectCandidates(tweets, args.limit);
-  const contextCandidates = selectContextCandidates(tweets, args.contextLimit);
+  // FxTwitter conversation lookups resolve external targets, ancestors, replies from other accounts, and own present threads.
+  if (!args.skipConversations) {
+    await enrichFxConversations({
+      tweets,
+      ownById,
+      externalTweets,
+      contextTargets,
+      summary,
+      args,
+      onProgress: saveProgress,
+    });
+  } else if (!summary.fxtwitter) {
+    summary.fxtwitter = previousSummary.fxtwitter || { status: "skipped", seeds: 0 };
+  }
 
-  // Attempt wildcard discovery. This endpoint is sometimes offline; treat it as best effort.
+  // Wayback/CDX archive checks for own tweets and external targets.
   const wildcardIds = new Map();
-  if (args.wildcard) {
+  const arquivoIds = new Map();
+  if (!args.skipArchives && args.wildcard) {
     try {
       const wildcardUrl = "twitter.com/balupton/status/*";
-      const rows = await fetchWaybackCdx(wildcardUrl, { limit: 500, collapse: true, refresh: args.refresh, timeoutMs: 12000, retries: 0 });
+      const rows = await fetchWaybackCdx(wildcardUrl, { limit: 100000, collapse: true, refresh: args.refresh, timeoutMs: 30000, retries: 1 });
       for (const capture of rows) {
         const match = capture.originalUrl.match(/\/status\/(\d+)/);
         if (match) wildcardIds.set(match[1], capture);
@@ -648,156 +990,57 @@ async function main() {
     } catch (error) {
       summary.wildcard = { status: "unavailable", captures: 0, error: error.message };
     }
-  }
-  // Try Arquivo.pt wildcard discovery as an independent source.
-  const arquivoIds = new Map();
-  if (args.wildcard) {
-    try {
-      const rows = await fetchArquivoCdx("twitter.com/balupton/status/*", { refresh: args.refresh });
-      for (const capture of rows) {
-        const match = capture.originalUrl.match(/\/status\/(\d+)/);
-        if (match) arquivoIds.set(match[1], capture);
+    if (args.withArquivo) {
+      try {
+        const rows = await fetchArquivoCdx("twitter.com/balupton/status/*", { refresh: args.refresh });
+        for (const capture of rows) {
+          const match = capture.originalUrl.match(/\/status\/(\d+)/);
+          if (match) arquivoIds.set(match[1], capture);
+        }
+        summary.arquivoWildcard = { status: rows.length ? "ok" : "empty", captures: rows.length };
+      } catch (error) {
+        summary.arquivoWildcard = { status: "unavailable", captures: 0, error: error.message };
       }
-      summary.arquivoWildcard = { status: rows.length ? "ok" : "empty", captures: rows.length };
-    } catch (error) {
-      summary.arquivoWildcard = { status: "unavailable", captures: 0, error: error.message };
     }
   }
 
-  const candidateKinds = new Map();
-  for (const id of ownCandidates) candidateKinds.set(id, "own");
-  for (const id of contextCandidates) if (!candidateKinds.has(id)) candidateKinds.set(id, "context");
-  for (const id of wildcardIds.keys()) if (!candidateKinds.has(id)) candidateKinds.set(id, "own");
-  for (const id of arquivoIds.keys()) if (!candidateKinds.has(id)) candidateKinds.set(id, "own");
-  summary.candidates = candidateKinds.size;
-
-  let index = 0;
-  let lastSave = Date.now();
-  for (const [id, kind] of candidateKinds) {
-    index += 1;
-    const existingCapture = captures[id];
-    const alreadyDone = !args.refresh && existingCapture && existingCapture.some((entry) => entry.status === "parsed" || entry.status === "meta");
-    if (alreadyDone) continue;
-    summary.queried += 1;
-    const own = kind === "own";
-    const targetScreen = own ? "balupton" : null;
-    const targetUrls = own ? [`twitter.com/balupton/status/${id}`] : [];
-    const found = [];
-    if (wildcardIds.has(id)) found.push(wildcardIds.get(id));
-    if (arquivoIds.has(id)) found.push(arquivoIds.get(id));
-    if (!found.length) {
-      for (const targetUrl of targetUrls) {
-        try {
-          const rows = await fetchWaybackCdx(targetUrl, { refresh: args.refresh });
-          found.push(...rows);
-        } catch (error) {
-          summary.failures += 1;
-          summary.errors.push("wayback cdx " + id + ": " + error.message);
-        }
-        if (!found.length) {
-          try {
-            const rows = await fetchArquivoCdx(targetUrl, { refresh: args.refresh });
-            found.push(...rows);
-          } catch (error) {
-            summary.failures += 1;
-            summary.errors.push("arquivo cdx " + id + ": " + error.message);
-          }
-        }
-      }
+  if (!args.skipArchives) {
+    const wildcardComplete = args.wildcard && (summary.wildcard?.status === "ok" || summary.wildcard?.status === "empty");
+    const candidateMap = new Map();
+    for (const id of ownCandidates) {
+      if (wildcardComplete && !wildcardIds.has(id) && !arquivoIds.has(id)) continue;
+      candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
     }
-    // Deduplicate captures and prefer older captures, which use the legacy HTML page format.
-    const uniqueFound = [];
-    const seenCap = new Set();
-    for (const capture of found) {
-      const key = capture.provider + ":" + capture.timestamp + ":" + capture.originalUrl;
-      if (seenCap.has(key)) continue;
-      seenCap.add(key);
-      uniqueFound.push(capture);
-    }
-    uniqueFound.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
-    const selectedCaptures = uniqueFound.slice(0, args.maxCaptures);
-    if (!selectedCaptures.length) continue;
-    summary.capturesFound += selectedCaptures.length;
-    const entries = [];
-    for (const capture of selectedCaptures) {
-      const page = await fetchArchivePage(capture, { refresh: args.refresh });
-      if (!page.html) {
-        summary.failures += 1;
-        entries.push({ ...capture, status: "fetch-failed", error: page.error || "empty page" });
+    let archiveLiveSkipped = 0;
+    for (const id of archiveContextIds) {
+      if (candidateMap.has(id)) continue;
+      const existing = externalTweets.get(id);
+      const isLive = existing && (existing.source === "fxtwitter" || (existing.captures || []).some((capture) => capture.provider === "fxtwitter"));
+      if (isLive && !args.archiveLive) {
+        archiveLiveSkipped += 1;
         continue;
       }
-      summary.pagesFetched += 1;
-      const parsed = parseArchivedTweetPage(page.html, id);
-      if (!parsed || !parsed.main || !parsed.main.text) {
-        entries.push({ ...capture, status: "unparsed" });
-        continue;
-      }
-      summary.pagesParsed += 1;
-      const main = parsed.main;
-      const isOwnMain = own && main.id === id && (main.author?.screenName || "").toLowerCase() === "balupton";
-      if (isOwnMain) {
-        if (!ownById.has(id)) {
-          const record = toOwnTweet(main, capture, "wayback");
-          recoveredOwn.set(id, record);
-          ownById.set(id, record);
-          summary.ownRecovered += 1;
-        } else {
-          const record = ownById.get(id);
-          if (!record.text && main.text) record.text = main.text;
-        }
-      }
-      const externalIds = [];
-      const recordExternal = (tweet, context) => {
-        if (!tweet || tweet.id === id) return;
-        if (!externalTweets.has(tweet.id)) externalTweets.set(tweet.id, toExternalTweet(tweet, capture, "wayback", context));
-        else {
-          const existing = externalTweets.get(tweet.id);
-          if (context.parentId && !existing.inReplyToStatusId) existing.inReplyToStatusId = context.parentId;
-          if (context.threadId && !existing.threadId) existing.threadId = context.threadId;
-          if (capture && !existing.captures.some((item) => item.archiveUrl === capture.archiveUrl)) {
-            existing.captures.push({ provider: capture.provider, timestamp: capture.timestamp, archiveUrl: capture.archiveUrl, source: "wayback" });
-          }
-        }
-        externalIds.push(tweet.id);
-      };
-      if (!isOwnMain && main.author?.screenName && main.author.screenName.toLowerCase() !== "balupton") {
-        recordExternal(main, { parentId: null, threadId: id });
-      }
-      for (const reply of parsed.replies || []) {
-        recordExternal(reply, { parentId: id, threadId: id });
-      }
-      entries.push({
-        ...capture,
-        status: "parsed",
-        parsedMain: { id: main.id, author: main.author?.screenName || null, text: main.text, createdAt: main.createdAt, media: main.media?.length || 0 },
-        externalIds,
-      });
+      const target = targetById.get(id);
+      candidateMap.set(id, { id, kind: "context", screenName: target?.screenName || null });
     }
-    if (entries.length) captures[id] = entries;
-    summary.externalTweets = externalTweets.size;
-    summary.ownRecovered = recoveredOwn.size;
-    if (Date.now() - lastSave > 10000) {
-      saveEnrichment({ captures, recoveredOwn, externalTweets, summary });
-      lastSave = Date.now();
-    }
-    if (!args.quiet && index % 10 === 0) {
-      console.log("  processed", index + "/" + candidateKinds.size, "captures", summary.capturesFound, "external", externalTweets.size);
-    }
+    for (const id of wildcardIds.keys()) if (!candidateMap.has(id)) candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
+    for (const id of arquivoIds.keys()) if (!candidateMap.has(id)) candidateMap.set(id, { id, kind: "own", screenName: "balupton" });
+    summary.candidates = candidateMap.size;
+    summary.archiveLiveSkipped = archiveLiveSkipped;
+    await enrichArchives({
+      candidates: candidateMap,
+      wildcardIds,
+      arquivoIds,
+      ownById,
+      captures,
+      recoveredOwn,
+      externalTweets,
+      summary,
+      args,
+      onProgress: saveProgress,
+    });
   }
 
-  await enrichFxTwitter({
-    tweets,
-    ownById,
-    externalTweets,
-    summary,
-    args,
-    onProgress: () => {
-      summary.externalTweets = externalTweets.size;
-      saveEnrichment({ captures, recoveredOwn, externalTweets, summary });
-    },
-  });
-
-  // Update existing own captures map with archive links.
   for (const tweet of tweets) {
     if (captures[tweet.id]) {
       tweet.archive = tweet.archive || {};
@@ -806,11 +1049,13 @@ async function main() {
   }
   summary.externalTweets = externalTweets.size;
   summary.ownRecovered = recoveredOwn.size;
-  summary.errors = summary.errors.slice(0, 50);
-  saveEnrichment({ captures, recoveredOwn, externalTweets, summary });
+  summary.failures = (summary.failures || 0);
+  summary.errors = (summary.errors || []).slice(0, 100);
+  saveProgress();
   if (!args.quiet) {
     console.log("enriched archive", JSON.stringify({
       candidates: summary.candidates,
+      archiveLiveSkipped: summary.archiveLiveSkipped,
       queried: summary.queried,
       capturesFound: summary.capturesFound,
       pagesParsed: summary.pagesParsed,
@@ -819,6 +1064,7 @@ async function main() {
       failures: summary.failures,
       wildcard: summary.wildcard,
       arquivoWildcard: summary.arquivoWildcard,
+      fxtwitter: summary.fxtwitter,
     }));
   }
 }

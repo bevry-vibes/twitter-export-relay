@@ -18,6 +18,8 @@ Goals:
 - Reconstruct threads from reply, quote, and retweet references.
 - Use public archives to add missing tweets and thread replies when records exist.
 - Serve a fast static site with JSON endpoints on a Cloudflare Worker.
+- Make clear that historical opinions and musings do not reflect current views.
+- Disallow search engines, scrapers, and AI crawlers from indexing the archive.
 
 Non-goals:
 
@@ -68,11 +70,12 @@ Non-goals:
 
 ## public archives
 
-- The Wayback Machine CDX API provides capture lists for specific `twitter.com/balupton/status/<id>` URLs.
-- Wildcard CDX queries are retried with limits and delays because they sometimes return "Temporarily Offline".
-- Arquivo.pt provides an independent CDX and playback API.
-- Archive.today is a fallback playback source.
-- The [FxTwitter v2 API](https://docs.fxembed.com/api/twitter/operations/2conversationid/) provides conversation chains and replies for live tweets. A deleted focal tweet returns 404, so enrichment queries the live parent conversation when available.
+- The Wayback Machine CDX API provides capture lists for specific `twitter.com/<screen>/status/<id>` URLs.
+- A wildcard CDX query for `twitter.com/balupton/status/*` discovers every archived own tweet URL in one request when the endpoint is available.
+- Wildcard CDX queries are retried with limits and delays because they sometimes return "Temporarily Offline" or rate-limit connections.
+- Arquivo.pt provides an independent CDX and playback API, enabled with `--with-arquivo`.
+- The [FxTwitter v2 API](https://docs.fxembed.com/api/twitter/operations/2conversationid/) provides conversation chains and replies for live tweets. A deleted focal tweet returns 404; the conversation seed resolves the parent target, ancestors, and replies from other accounts when live.
+- External thread context is loaded lazily in the browser by `public/app.js`; the exported dataset is separate from the main tweet list.
 - Archived legacy tweet pages contain the main tweet and reply tweets with `data-tweet-id` markers. The parser extracts those records with source URLs and capture timestamps.
 - FxTwitter statuses map `replying_to.status` into the same `inReplyToStatusId` graph used by archived replies, so the site shows ancestor tweets and replies from other accounts in the thread.
 - Missing records are marked with their public archive source. The site never presents guessed text.
@@ -93,6 +96,8 @@ Non-goals:
 | Mark deleted by absence from newest export | The newest export is the best available list of live tweets. | A newer export shows that older snapshots were incomplete. |
 | Keep external archive tweets separate | Thread context can include replies from other accounts. | A source supplies a full conversation export. |
 | Exclude DMs at parse time | Direct messages are private and out of scope. | The owner explicitly requests a separate private archive. |
+| Show a historical-context banner on every page | Old tweets would otherwise read as current opinions. | The owner changes the notice wording. |
+| Block all crawlers and search engines | The archive is a personal historical record, not a search-index target. | The owner asks to allow a named crawler. |
 
 ## hard-won lessons and revisions
 

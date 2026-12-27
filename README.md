@@ -15,6 +15,8 @@ It also uses public archives such as the Wayback Machine to add missing tweets a
 - Archived media for tweet photos and videos.
 - Export snapshot timeline and aggregate charts.
 - Public JSON endpoints: `/v1/index.json` and `/v1/tweets.json`.
+- Prominent historical-context notice explaining that old opinions and musings do not reflect current views.
+- Disallow-all crawler policy covering search engines, scrapers, and AI crawlers through `robots.txt`, meta robots, and `X-Robots-Tag` headers.
 - Static website on a Cloudflare Worker with custom domain `twitter.balupton.com`.
 
 ## local sources
@@ -54,8 +56,9 @@ The local export zips are the authoritative local record.
 ```sh
 npm install
 npm run build          # parse local exports into public/data and public/media
-npm run enrich         # query public archives for missing tweets and thread context
-npm run sync           # build then enrich
+npm run enrich         # query public archives and the X API for top missing tweets and thread context
+npm run enrich:all     # exhaustive pass over every tweet reference and archive candidate
+npm run sync           # build then enrich (pass -- --no-enrich to build only)
 npm test               # parser, snapshot, and Worker tests
 npm run dev            # local Wrangler dev server
 npm run deploy         # deploy to Cloudflare Workers
@@ -66,17 +69,19 @@ npm run deploy         # deploy to Cloudflare Workers
 - `public/data/index.json`: profile, exports, stats, charts, taxonomy, and enrichment summary.
 - `public/data/tweets.json`: normalized tweets owned by `@balupton`.
 - `public/media/`: archived tweet media from the exports.
+- `public/data/external-tweets.json`: thread context tweets from other accounts, loaded lazily by the browser.
 - `data/enrichment.json`: cached public-archive records and source metadata.
 
 Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet links, metrics, export coverage, deleted state, and public archive source links.
 
 ## current enrichment snapshot
 
-The committed build includes 6 public archive captures from the Wayback Machine and 169 external thread context tweets from public archives and the FxTwitter v2 conversation API.
-The captures add thread replies for tweets such as the September 2014 `#bendgate` tweet.
-The FxTwitter API pass adds ancestor and reply tweets from other accounts for the top archived conversations, including the July 2018 thread at `/t/1019246283033231360`.
-Public archive enrichment is best-effort: the Internet Archive wildcard index is intermittent and many old parent tweets return 404. The build records failures instead of inventing records.
-Run `npm run enrich` with more time to extend the archive cache.
+The committed build includes parsed Wayback Machine captures and 11,737 external thread context tweets from public archives and the FxTwitter v2 conversation API.
+The archive captures add thread replies for tweets such as the September 2014 `#bendgate` tweet.
+The FxTwitter conversation pass resolves live reply parents, ancestors, quotes, and replies from other accounts across 3,104 conversations, including the July 2018 thread at `/t/1019246283033231360`.
+External thread context is loaded lazily when a thread opens so the main archive stays fast.
+Public archive enrichment is best-effort: the Internet Archive rate-limits aggressive requests and many old parent tweets return 404. The build records failures instead of inventing records.
+Run `npm run enrich` or `npm run enrich:all` with more time to extend the archive cache.
 
 ## privacy
 
@@ -84,6 +89,7 @@ Run `npm run enrich` with more time to extend the archive cache.
 - Account email addresses, phone numbers, IP addresses, and tokens are never stored.
 - Only public profile fields and public tweet content are exported.
 - Missing tweets are added only when a public archive page provides the record.
+- All automated crawlers, scrapers, search engines, and AI crawlers are disallowed. No crawler exception is granted.
 
 ## license
 
