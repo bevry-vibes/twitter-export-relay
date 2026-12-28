@@ -24,16 +24,12 @@ It also uses public archives such as the Wayback Machine to add missing tweets a
 
 ## local sources
 
-The default export search paths are:
-
-- `/Users/balupton/Social/archives/twitter/Twitter` (canonical archive home managed by `social-export`)
-- `/Volumes/Faro/Documents/Archive/Twitter` (legacy location)
-- `/Volumes/Faro/Documents2/Twitter` (legacy location)
-
-Pass more paths with `TWITTER_EXPORT_DIRS` or `--exports`.
+The default sources come from the `manifest.json` written by [social-export](https://github.com/bevry-vibes/social-export) at `~/Social/manifest.json`: every canonical `twitter` unit path is read, including archive zips under `~/Social/archives/twitter/` and the `Twitter` directory.
+Set `SOCIAL_EXPORT_DIR` to use another social-export output directory, or pass explicit paths with `TWITTER_EXPORT_DIRS` or `--exports`.
+Without a manifest it falls back to `~/Social/archives/twitter/`, `/Volumes/Faro/Documents/Archive/Twitter`, and `/Volumes/Faro/Documents2/Twitter`.
 
 The build ignores direct message files.
-It copies only tweet media and selected public profile media.
+It supports Grailbird, classic YTD (`data/tweet.js`, `data/deleted-tweet.js`, `data/tweet_media/`), newer YTD (`data/tweets.js`, `data/deleted-tweets.js`, `data/tweets_media/`, including Zip64 archives), and copies only tweet media and selected public profile media.
 
 ## export inventory
 
@@ -45,11 +41,13 @@ It copies only tweet media and selected public profile media.
 | 2020-07-08 | YTD | 10,488 | 361 | contains many tweets later deleted before 2020-11-19 |
 | 2020-11-19 | YTD | 4,148 | 26 | 6,410 tweets from the July snapshot are absent |
 | 2021-01-04 | YTD | 4,080 | 24 | small changes from the November snapshot |
-| 2022-08-19 | YTD | 182 | 21 | newest local export; includes 6 explicit deletion records |
+| 2022-08-19 | YTD | 182 | 21 | includes 6 explicit deletion records |
+| 2023-10-23 | YTD | 88 | 2 | plural `tweets.js` format; adds 16 explicit deletion records |
+| 2026-12-28 | YTD | 460 | 46 | newest local export; Zip64 archive covering 2023-10-25 through 2026-12-23 |
 
-Export files merge to 10,841 unique tweets, with 22 tweets created before the June 2009 public cutoff hidden from public output (3 from each 2016 snapshot and all 22 from the 2018 snapshot).
-Public archive recovery adds 607 older own tweets from Wayback captures; the public archive contains 11,426 tweets (11,244 marked deleted, 182 present in the newest export).
-The 2020-07 archive preserves 383 tweet media files (78.2 MB) plus public profile media.
+Export files merge to 11,405 unique tweets, with 22 tweets created before the June 2009 public cutoff hidden from public output (3 from each 2016 snapshot and all 22 from the 2018 snapshot).
+Public archive recovery adds 607 older own tweets from Wayback captures; the public archive contains 11,990 tweets (11,530 marked deleted, 460 present in the newest export).
+The 2020-07 archive preserves 383 tweet media files (78.2 MB) plus public profile media; the 2023 and 2026 exports add newer tweet media. One 26.3 MiB video exceeds the 25 MiB Cloudflare Workers static-asset limit, so it stays remote instead of being copied into `public/media`; the build copies 430 tweet media files (112.1 MiB) and 8 public profile media files.
 
 The auto-delete project is the Twitter pack in [bevry/coda-packs](https://github.com/bevry/coda-packs) at `packs/twitter`.
 It contains `TweetsByActiveUser`, `SendTweet`, and `DeleteTweetById`.
@@ -86,7 +84,7 @@ Each tweet keeps its ID, timestamps, text, entities, media, reply/quote/retweet 
 The committed build includes 1,584 parsed Wayback Machine captures and 12,693 external thread context tweets from public archives and the FxTwitter v2 conversation API.
 The archive captures recover 607 older own tweets and add thread replies for tweets such as the September 2014 `#bendgate` tweet.
 A wildcard CDX pass found 1,538 archived own tweet URLs; screen-level CDX passes checked external targets in bulk.
-All short hyperlinks in public tweets and thread context are resolved through `data/url-expansions.json`, URL entities, and Wayback/archive capture lookups; Wayback lookups recovered four dead t.co destinations, and the remaining 267 dead or truncated short links stay visible with a dead-link indicator.
+All short hyperlinks in public tweets and thread context are resolved through `data/url-expansions.json`, URL entities, and Wayback/archive capture lookups; Wayback lookups recovered four dead t.co destinations, and the remaining 264 unique dead or truncated short links stay visible with a dead-link indicator.
 The FxTwitter conversation pass resolves live reply parents, ancestors, quotes, and replies from other accounts across 3,104 conversations, including the July 2018 thread at `/t/1019246283033231360` (43 tweets).
 All 4,088 referenced external targets were checked: 2,883 were live and resolved through X conversations, 54 were recovered through Wayback captures, and 1,151 deleted or unavailable tweets had no public archive record and keep fallback links.
 External thread context is loaded lazily when a thread opens so the main archive stays fast.

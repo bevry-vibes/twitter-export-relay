@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 
-import { decodeHtml, deshortenTweet, normalizeDate, normalizeTweet, parseGrailbird, parseYtd } from "../scripts/build-archive.mjs";
+import { decodeHtml, deshortenTweet, normalizeDate, normalizeTweet, parseGrailbird, parseYtd, socialExportSources } from "../scripts/build-archive.mjs";
 import { parseArchivedTweetPage, parseLegacyTweetPage } from "../scripts/enrich-archives.mjs";
 import { isShortUrl, trimUrlToken } from "../scripts/resolve-links.mjs";
 
@@ -20,9 +22,29 @@ test("YTD and Grailbird parsers read both export shapes", () => {
   const ytd = parseYtd('window.YTD.tweet.part0 = [ { "tweet": { "id": "1", "full_text": "Hello" } } ]');
   assert.equal(ytd.length, 1);
   assert.equal(ytd[0].tweet.id, "1");
+  const plural = parseYtd('window.YTD.tweets.part0 = [ { "tweet": { "id": "3", "full_text": "Newer shape" } } ]');
+  assert.equal(plural.length, 1);
+  assert.equal(plural[0].tweet.id, "3");
   const grail = parseGrailbird('Grailbird.data.tweets_2014_09 = [ { "id": "2", "text": "Old format" } ];');
   assert.equal(grail.length, 1);
   assert.equal(grail[0].id, "2");
+});
+
+test("social-export manifest supplies the default Twitter archive sources", () => {
+  const root = mkdtempSync(join(tmpdir(), "twitter-export-sources-"));
+  const twitterDir = join(root, "archives", "twitter");
+  mkdirSync(twitterDir, { recursive: true });
+  const archive = join(twitterDir, "twitter-2026-12-28-example.zip");
+  writeFileSync(archive, "zip placeholder");
+  writeFileSync(join(root, "manifest.json"), JSON.stringify({
+    units: [
+      { platform: "twitter", kind: "file", path: "archives/twitter/twitter-2026-12-28-example.zip" },
+      { platform: "twitter", kind: "file", path: "archives/twitter/missing.zip" },
+      { platform: "instagram", kind: "file", path: "archives/twitter/twitter-2026-12-28-example.zip" },
+    ],
+  }));
+  assert.deepEqual(socialExportSources(root), [archive]);
+  assert.deepEqual(socialExportSources(join(root, "missing")), []);
 });
 
 test("tweet normalizer keeps entities, media, replies, quotes, and retweets", () => {
@@ -81,9 +103,20 @@ test("generated archive snapshot is complete and excludes private messages", () 
   assert.equal(snapshot.totals.tweets, tweets.length);
   assert.ok(snapshot.totals.tweets > 10000);
   assert.ok(snapshot.totals.deleted > 10000);
-  assert.equal(snapshot.totals.present, 182);
-  assert.equal(snapshot.exports.length, 7);
-  assert.equal(snapshot.exports.at(-1).id, "2022-08-19");
+  assert.equal(snapshot.totals.present, 460);
+  assert.equal(snapshot.exports.length, 9);
+  assert.equal(snapshot.exports.at(-1).id, "2026-12-28");
+  assert.equal(snapshot.exports.at(-1).tweetCount, 460);
+  assert.equal(snapshot.exports.at(-2).id, "2023-10-23");
+  assert.equal(snapshot.exports.at(-2).tweetCount, 88);
+  const newestTweet = tweets.find((tweet) => tweet.id === "2135627056390226039");
+  assert.ok(newestTweet);
+  assert.equal(newestTweet.archive.presentInLatest, true);
+  assert.equal(newestTweet.archive.deleted, false);
+  assert.match(newestTweet.media[0].localPath, /^\/media\/2135627056390226039-.+\.mp4$/);
+  const explicitDeletion = tweets.find((tweet) => tweet.id === "1636458129079832576");
+  assert.equal(explicitDeletion.archive.explicitlyDeletedAt, "2023-03-16T20:05:04.000Z");
+  assert.equal(explicitDeletion.archive.deleted, true);
   assert.equal(new Set(tweets.map((tweet) => tweet.id)).size, tweets.length);
   assert.ok(tweets.every((tweet) => tweet.createdAt && Number.isFinite(Date.parse(tweet.createdAt))));
   assert.ok(tweets.every((tweet) => typeof tweet.text === "string"));
@@ -105,6 +138,7 @@ test("generated archive snapshot is complete and excludes private messages", () 
   assert.ok(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(JSON.stringify(snapshot)), "index must not contain email addresses");
   assert.ok(Array.isArray(snapshot.media.profileFiles) === false);
   assert.ok(snapshot.media.profileFiles > 0);
+  assert.ok(snapshot.media.skippedLarge >= 1);
 });
 
 test("deshortenTweet expands short links from entities and the expansion cache", () => {

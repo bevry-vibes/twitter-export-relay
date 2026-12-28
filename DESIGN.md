@@ -30,12 +30,13 @@ Non-goals:
 
 ## sources and findings
 
-- Local exports: `/Users/balupton/Social/archives/twitter/Twitter` (canonical archive home managed by `social-export`); legacy copies lived at `/Volumes/Faro/Documents/Archive/Twitter` and `/Volumes/Faro/Documents2/Twitter`.
-  - The two folders have the same file set.
-  - Unique snapshots by content: 2016-08-03, 2016-11-24, 2018-08-12, 2020-07-08, 2020-11-19, 2021-01-04, and 2022-08-19.
+- Local exports: the canonical Twitter units listed in `~/Social/manifest.json` by [social-export](https://github.com/bevry-vibes/social-export), namely `~/Social/archives/twitter/Twitter` (with the classic export zips) plus the archive zips at `~/Social/archives/twitter/twitter-2023-10-23-...zip` and `~/Social/archives/twitter/twitter-2026-12-28-...zip`; legacy copies lived at `/Volumes/Faro/Documents/Archive/Twitter` and `/Volumes/Faro/Documents2/Twitter`.
+  - The two legacy folders have the same file set.
+  - Unique snapshots by content: 2016-08-03, 2016-11-24, 2018-08-12, 2020-07-08, 2020-11-19, 2021-01-04, 2022-08-19, 2023-10-23, and 2026-12-28.
   - 2016 exports use the Grailbird format with monthly JavaScript files.
-  - 2018 through 2022 exports use the YTD JavaScript format.
-  - The 2022 export includes `deleted-tweet.js` with 6 explicit deletion records.
+  - 2018 through 2026 exports use the YTD JavaScript format. The 2023 and 2026 exports use plural `data/tweets.js`, `data/deleted-tweets.js`, and `data/tweets_media/` names; the 2026 zip is Zip64.
+  - The 2022 export includes `deleted-tweet.js` with 6 explicit deletion records; the 2023 export includes `deleted-tweets.js` with 16 explicit deletion records.
+  - The 2023-10-23 snapshot has 88 tweets and 2 media files; the 2026-12-28 snapshot has 460 tweets and 46 media files covering 2023-10-25 through 2026-12-23.
 - Auto-delete project: [bevry/coda-packs](https://github.com/bevry/coda-packs), folder `packs/twitter`.
   - The pack has `TweetsByActiveUser`, `SendTweet`, and `DeleteTweetById`.
   - The pack uses a Coda sync table for tweets and a delete action.
@@ -48,7 +49,7 @@ Non-goals:
 
 | component | role |
 | --- | --- |
-| `scripts/build-archive.mjs` | Parse local exports, merge tweet versions, copy archived media, and write public data. |
+| `scripts/build-archive.mjs` | Read the Twitter archive units from the social-export manifest (or explicit paths), parse Grailbird and YTD exports including Zip64, merge tweet versions, copy archived media, and write public data. |
 | `scripts/enrich-archives.mjs` | Query public archives for missing tweets and thread records, then write `data/enrichment.json`. |
 | `scripts/resolve-links.mjs` | Resolve t.co and other shortened URLs into `data/url-expansions.json`. |
 | `scripts/sync.mjs` | Run build and optional enrichment. |
@@ -60,8 +61,12 @@ Non-goals:
 
 - A tweet record has one canonical version from the newest export that contains it.
 - `seenIn` lists every export snapshot that contains the tweet.
-- `deleted` is true when the newest export (2022-08-19) does not contain the tweet.
-- `explicitlyDeletedAt` comes from `deleted-tweet.js` when present.
+- `deleted` is true when the newest export (2026-12-28) does not contain the tweet.
+- `explicitlyDeletedAt` comes from `deleted-tweet.js` or `deleted-tweets.js` when present.
+- Twitter archive sources come from the social-export manifest so canonical archive recovery and deduplication stay in social-export; `SOCIAL_EXPORT_DIR`, `TWITTER_EXPORT_DIRS`, and `--exports` override the defaults.
+- Newer YTD archives are Zip64 and use plural `tweets.js`, `deleted-tweets.js`, and `tweets_media/` names; both singular and plural names are read.
+- Video media falls back to matching a local file by a video variant filename when the thumbnail media key does not match the archived filename.
+- Media files over 25 MiB are not copied into `public/media` because Cloudflare Workers static assets cap each file at 25 MiB; those media items keep their remote URL. The 2026 archive has one 26.3 MiB video over the cap.
 - Tweet text comes from `full_text` or `text`; HTML entities are decoded for display.
 - Entities keep hashtags, mentions, URLs, and media.
 - Media has a local archived path when the exports contain the file, and a remote URL otherwise.
@@ -98,6 +103,7 @@ Non-goals:
 | --- | --- | --- |
 | Use static JSON plus Worker aliases | The data changes only on archive refresh; static files stay fast and cheap. | Data grows beyond static asset limits. |
 | Merge exports by tweet ID | The same tweet has different metrics and media in different exports. | Exports use a different ID format. |
+| Read Twitter archive units from the social-export manifest | social-export owns archive discovery, deduplication, verification, and relocation; the public relay should consume the canonical units rather than hardcoded paths. | Another archive manager replaces social-export. |
 | Mark deleted by absence from newest export | The newest export is the best available list of live tweets. | A newer export shows that older snapshots were incomplete. |
 | Keep external archive tweets separate | Thread context can include replies from other accounts. | A source supplies a full conversation export. |
 | Exclude DMs at parse time | Direct messages are private and out of scope. | The owner explicitly requests a separate private archive. |
@@ -112,7 +118,8 @@ Non-goals:
 - The 2018 export is only 22 old tweets. It still adds tweets missing from the larger 2016 exports, so keep every snapshot.
 - The 2016 Grailbird dates use `YYYY-MM-DD HH:MM:SS +0000`, while YTD dates use RFC 822 strings. Normalize both to ISO timestamps.
 - Some YTD files wrap each tweet in `{ "tweet": ... }`; the 2018 file stores tweet objects directly. Accept both shapes.
-- The media folder names encode the tweet ID and media key. Match media by both the tweet ID and media key to attach archived files correctly.
+- The media folder names encode the tweet ID and media key. Match media by both the tweet ID and media key, and by video variant filename for videos, to attach archived files correctly.
+- The 2023 and 2026 YTD archives use plural `data/tweets.js`, `data/deleted-tweets.js`, and `data/tweets_media/` names. The 2026 archive also stores central-directory sizes and offsets in Zip64 extra fields. Both singular and plural names and Zip64 entries must be supported.
 - The Coda pack does not contain a local archive. The export zips are the local archive source.
 
 ## open items

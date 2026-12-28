@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, statSync, copyFileSync } from "node:fs";
 import { join, resolve, basename, extname } from "node:path";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { inflateRawSync } from "node:zlib";
@@ -15,8 +16,9 @@ const PUBLIC_DATA = join(ROOT, "public", "data");
 const PUBLIC_MEDIA = join(ROOT, "public", "media");
 const ENRICHMENT_PATH = join(ROOT, "data", "enrichment.json");
 const URL_EXPANSIONS_PATH = join(ROOT, "data", "url-expansions.json");
-const DEFAULT_EXPORT_DIRS = [
-  "/Users/balupton/Social/archives/twitter/Twitter",
+const DEFAULT_SOCIAL_EXPORT_DIR = join(homedir(), "Social");
+const FALLBACK_EXPORT_DIRS = [
+  join(DEFAULT_SOCIAL_EXPORT_DIR, "archives", "twitter"),
   "/Volumes/Faro/Documents/Archive/Twitter",
   "/Volumes/Faro/Documents2/Twitter",
 ];
@@ -25,6 +27,25 @@ const AUTHOR = {
   screenName: "balupton",
   name: "Benjamin Lupton",
 };
+// Cloudflare Workers static assets cap each file at 25 MiB.
+const MAX_WORKER_ASSET_BYTES = 25 * 1024 * 1024;
+
+export function socialExportSources(socialDir = process.env.SOCIAL_EXPORT_DIR || DEFAULT_SOCIAL_EXPORT_DIR) {
+  const root = resolve(socialDir);
+  const manifestPath = join(root, "manifest.json");
+  if (!existsSync(manifestPath)) return [];
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch {
+    return [];
+  }
+  const units = Array.isArray(manifest.units) ? manifest.units : [];
+  return units
+    .filter((unit) => unit && unit.platform === "twitter" && typeof unit.path === "string")
+    .map((unit) => resolve(root, unit.path))
+    .filter((entry) => existsSync(entry));
+}
 
 export function parseArgs(argv = process.argv.slice(2)) {
   const args = { exports: [], skipMedia: false, quiet: false };
@@ -43,11 +64,47 @@ export function parseArgs(argv = process.argv.slice(2)) {
   if (args.exports.length === 0 && process.env.TWITTER_EXPORT_DIRS) {
     args.exports.push(...process.env.TWITTER_EXPORT_DIRS.split(":").map((entry) => resolve(entry.trim())).filter(Boolean));
   }
-  if (args.exports.length === 0) args.exports.push(...DEFAULT_EXPORT_DIRS);
+  if (args.exports.length === 0) {
+    const socialSources = socialExportSources();
+    args.exports.push(...(socialSources.length ? socialSources : FALLBACK_EXPORT_DIRS));
+  }
   return args;
 }
 
 // ---- Minimal zip reader -------------------------------------------------
+
+function readZip64Value(buf, offset) {
+  const value = buf.readBigUInt64LE(offset);
+  if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Zip64 value exceeds safe integer range");
+  return Number(value);
+}
+
+function applyZip64Extra(buf, extraStart, extraLen, entry) {
+  const end = extraStart + extraLen;
+  let cursor = extraStart;
+  while (cursor + 4 <= end) {
+    const id = buf.readUInt16LE(cursor);
+    const size = buf.readUInt16LE(cursor + 2);
+    const fieldStart = cursor + 4;
+    const fieldEnd = Math.min(fieldStart + size, end);
+    if (id === 0x0001) {
+      let valueCursor = fieldStart;
+      if (entry.uncompSize === 0xffffffff && valueCursor + 8 <= fieldEnd) {
+        entry.uncompSize = readZip64Value(buf, valueCursor);
+        valueCursor += 8;
+      }
+      if (entry.compSize === 0xffffffff && valueCursor + 8 <= fieldEnd) {
+        entry.compSize = readZip64Value(buf, valueCursor);
+        valueCursor += 8;
+      }
+      if (entry.localOffset === 0xffffffff && valueCursor + 8 <= fieldEnd) {
+        entry.localOffset = readZip64Value(buf, valueCursor);
+      }
+      return;
+    }
+    cursor = fieldStart + size;
+  }
+}
 
 export function readZipIndex(filePath) {
   const buf = readFileSync(filePath);
@@ -59,8 +116,15 @@ export function readZipIndex(filePath) {
     }
   }
   if (eocd < 0) throw new Error("Zip end record not found in " + filePath);
-  const entryCount = buf.readUInt16LE(eocd + 10);
-  const centralDirOffset = buf.readUInt32LE(eocd + 16);
+  let entryCount = buf.readUInt16LE(eocd + 10);
+  let centralDirOffset = buf.readUInt32LE(eocd + 16);
+  if (eocd >= 20 && buf.readUInt32LE(eocd - 20) === 0x07064b50) {
+    const zip64EocdOffset = readZip64Value(buf, eocd - 12);
+    if (buf.readUInt32LE(zip64EocdOffset) === 0x06064b50) {
+      entryCount = readZip64Value(buf, zip64EocdOffset + 32);
+      centralDirOffset = readZip64Value(buf, zip64EocdOffset + 48);
+    }
+  }
   const entries = [];
   let cursor = centralDirOffset;
   for (let index = 0; index < entryCount; index += 1) {
@@ -68,14 +132,21 @@ export function readZipIndex(filePath) {
     const dosTime = buf.readUInt16LE(cursor + 12);
     const dosDate = buf.readUInt16LE(cursor + 14);
     const method = buf.readUInt16LE(cursor + 10);
-    const compSize = buf.readUInt32LE(cursor + 20);
-    const uncompSize = buf.readUInt32LE(cursor + 24);
     const nameLen = buf.readUInt16LE(cursor + 28);
     const extraLen = buf.readUInt16LE(cursor + 30);
     const commentLen = buf.readUInt16LE(cursor + 32);
-    const localOffset = buf.readUInt32LE(cursor + 42);
-    const name = buf.subarray(cursor + 46, cursor + 46 + nameLen).toString("utf8");
-    entries.push({ name, method, compSize, uncompSize, localOffset, modifiedAt: dosToIso(dosDate, dosTime) });
+    const entry = {
+      name: buf.subarray(cursor + 46, cursor + 46 + nameLen).toString("utf8"),
+      method,
+      compSize: buf.readUInt32LE(cursor + 20),
+      uncompSize: buf.readUInt32LE(cursor + 24),
+      localOffset: buf.readUInt32LE(cursor + 42),
+      modifiedAt: dosToIso(dosDate, dosTime),
+    };
+    if (entry.compSize === 0xffffffff || entry.uncompSize === 0xffffffff || entry.localOffset === 0xffffffff) {
+      applyZip64Extra(buf, cursor + 46 + nameLen, extraLen, entry);
+    }
+    entries.push(entry);
     cursor += 46 + nameLen + extraLen + commentLen;
   }
   return { filePath, buffer: buf, entries };
@@ -481,14 +552,16 @@ function normalizeProfile(profileItem, accountItem) {
 
 // ---- Export discovery ---------------------------------------------------
 
-function listExportZips(dirs) {
+function listExportZips(sources) {
   const files = [];
   const seen = new Set();
-  for (const dir of dirs) {
-    if (!existsSync(dir)) continue;
-    for (const name of readdirSync(dir)) {
-      if (!name.toLowerCase().endsWith(".zip")) continue;
-      const full = join(dir, name);
+  for (const source of sources) {
+    if (!existsSync(source)) continue;
+    const candidates = statSync(source).isDirectory()
+      ? readdirSync(source).map((name) => join(source, name))
+      : [source];
+    for (const full of candidates) {
+      if (!full.toLowerCase().endsWith(".zip")) continue;
       if (!statSync(full).isFile()) continue;
       if (seen.has(full)) continue;
       seen.add(full);
@@ -520,7 +593,7 @@ function parseExportZip(zipPath) {
     const name = entry.name;
     if (name.includes("__MACOSX")) continue;
     if (/direct.?message/i.test(name)) continue;
-    if (/\/tweet_media\//.test(name)) {
+    if (/\/tweets?_media\//.test(name)) {
       mediaEntries.push(entry);
       continue;
     }
@@ -535,12 +608,12 @@ function parseExportZip(zipPath) {
         exportModifiedAt = exportModifiedAt && exportModifiedAt > entry.modifiedAt ? exportModifiedAt : entry.modifiedAt;
       } else if (name.endsWith("/data/js/user_details.js")) {
         userDetails = parseUserDetails(readZipEntryText(zip, entry));
-      } else if (name.endsWith("/data/tweet.js") || name === "data/tweet.js" || name.endsWith("/tweet.js") || name === "tweet.js") {
+      } else if (/(?:^|\/)tweets?\.js$/.test(name)) {
         const items = parseYtd(readZipEntryText(zip, entry));
         tweets.push(...items.map((item) => item?.tweet || item));
         tweetFiles += 1;
         exportModifiedAt = exportModifiedAt && exportModifiedAt > entry.modifiedAt ? exportModifiedAt : entry.modifiedAt;
-      } else if (name.endsWith("/data/deleted-tweet.js") || name === "data/deleted-tweet.js") {
+      } else if (/(?:^|\/)deleted-tweets?\.js$/.test(name)) {
         const items = parseYtd(readZipEntryText(zip, entry));
         explicitDeleted.push(...items.map(normalizeExplicitDeleted).filter(Boolean));
       } else if (name.endsWith("/data/profile.js") || name === "data/profile.js") {
@@ -572,7 +645,7 @@ function parseExportZip(zipPath) {
       createdAt: profile.createdAt || normalizeDate(userDetails.created_at),
     };
   }
-  const format = entries.some((entry) => /(?:^|\/)tweet\.js$/.test(entry.name)) ? "YTD" : "Grailbird";
+  const format = entries.some((entry) => /(?:^|\/)tweets?\.js$/.test(entry.name)) ? "YTD" : "Grailbird";
   return {
     zip,
     zipPath,
@@ -650,8 +723,13 @@ function copyArchiveMedia(mediaIndex, targetDir) {
   mkdirSync(targetDir, { recursive: true });
   let copied = 0;
   let bytes = 0;
+  let skippedLarge = 0;
   const bySuffix = new Map();
   for (const [name, info] of mediaIndex) {
+    if (info.entry.uncompSize > MAX_WORKER_ASSET_BYTES) {
+      skippedLarge += 1;
+      continue;
+    }
     const target = join(targetDir, safeName(name));
     try {
       const data = extractZipEntry(info.zip, info.entry);
@@ -666,7 +744,7 @@ function copyArchiveMedia(mediaIndex, targetDir) {
       info.error = error.message;
     }
   }
-  return { copied, bytes, bySuffix };
+  return { copied, bytes, skippedLarge, bySuffix };
 }
 
 // ---- Merge and enrich ---------------------------------------------------
@@ -724,7 +802,18 @@ function attachLocalMedia(tweets, bySuffix) {
     for (const item of tweet.media || []) {
       const suffix = item.mediaKey && item.ext ? item.mediaKey + item.ext : null;
       const local = suffix ? bySuffix.get(suffix) : null;
-      if (local) item.localPath = local;
+      if (local) {
+        item.localPath = local;
+        continue;
+      }
+      for (const variant of item.videoInfo?.variants || []) {
+        const variantName = basename(String(variant.url || "").split("?")[0]);
+        const variantLocal = variantName ? bySuffix.get(variantName) : null;
+        if (variantLocal) {
+          item.localPath = variantLocal;
+          break;
+        }
+      }
     }
   }
 }
@@ -954,7 +1043,7 @@ export function buildArchive(options = {}) {
   mkdirSync(PUBLIC_MEDIA, { recursive: true });
 
   const mediaIndex = buildMediaIndex(snapshots.map((snapshot) => ({ exportId: snapshot.id, zip: snapshot.zip, entries: snapshot.mediaEntries })));
-  let mediaSummary = { copied: 0, bytes: 0, bySuffix: new Map() };
+  let mediaSummary = { copied: 0, bytes: 0, skippedLarge: 0, bySuffix: new Map() };
   let profileMediaMap = new Map();
   if (!options.skipMedia) {
     // Clean stale generated media files before copying.
@@ -1071,8 +1160,9 @@ export function buildArchive(options = {}) {
     media: {
       files: mediaSummary.copied,
       bytes: mediaSummary.bytes,
+      skippedLarge: mediaSummary.skippedLarge,
       profileFiles: profileMediaMap.size,
-      label: "Archived tweet media from the export zips",
+      label: "Archived tweet media from the export zips up to the 25 MiB Cloudflare Workers asset limit",
     },
     sourceNote: "Built from local Twitter exports. Direct messages are excluded. Public archive records add missing tweets and thread context only when available.",
     endpoints: {
@@ -1094,7 +1184,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log("built Twitter archive");
     console.log("  tweets:", result.index.totals.tweets, "deleted:", result.index.totals.deleted, "present:", result.index.totals.present);
     console.log("  exports:", result.index.exports.map((entry) => `${entry.label}=${entry.tweetCount}`).join(", "));
-    console.log("  media:", result.index.media.files, "files,", (result.index.media.bytes / 1024 / 1024).toFixed(1), "MB");
+    console.log("  media:", result.index.media.files, "files,", (result.index.media.bytes / 1024 / 1024).toFixed(1), "MB,", result.index.media.skippedLarge, "too large for Workers assets");
     console.log("  enrichment:", JSON.stringify(result.index.enrichment));
   }
 }

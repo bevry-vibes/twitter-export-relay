@@ -1,42 +1,42 @@
 {
-  "generatedAt": "2026-12-27T22:36:14.440Z",
+  "generatedAt": "2026-12-28T20:47:09.156Z",
   "profile": {
     "id": "49753661",
     "screenName": "balupton",
     "name": "Benjamin Lupton",
-    "bio": "Streamer of Coda Packs, Software, Philosophy, Growth, Adventure. Each day building better systems. Founded @BevryMe. Empire or Sovereignty?",
-    "website": "https://t.co/hlvpnsuarv",
-    "location": "",
-    "avatar": "https://pbs.twimg.com/profile_images/1370734750533447684/zjKXjrEt.png",
-    "header": "https://pbs.twimg.com/profile_banners/49753661/1660838863",
+    "bio": "Accelerating collaborative wisdom at @BevryMe. International and equally human. Empire or Sovereignty? Ontocracy or Democracy?",
+    "website": "https://t.co/YKWZsD4JQi",
+    "location": "Orient",
+    "avatar": "https://pbs.twimg.com/profile_images/2131054745473437696/Mfyp1BfC.jpg",
+    "header": "https://pbs.twimg.com/profile_banners/49753661/1697789669",
     "createdAt": "2009-06-22T20:27:41.000Z",
-    "avatarLocal": "/media/profile/49753661-zjKXjrEt.png",
-    "headerLocal": "/media/profile/49753661-1660838863.jpg"
+    "avatarLocal": "/media/profile/49753661-Mfyp1BfC.jpg",
+    "headerLocal": "/media/profile/49753661-1697789669.jpg"
   },
   "totals": {
-    "tweets": 11426,
-    "deleted": 11244,
-    "present": 182,
+    "tweets": 11990,
+    "deleted": 11530,
+    "present": 460,
     "recoveredFromArchives": 607,
-    "mediaTweets": 367,
-    "mediaItems": 457,
-    "replies": 6502,
-    "retweets": 858,
-    "quotes": 364,
-    "uniqueHashtags": 218,
-    "uniqueMentions": 2686,
+    "mediaTweets": 395,
+    "mediaItems": 504,
+    "replies": 6828,
+    "retweets": 905,
+    "quotes": 469,
+    "uniqueHashtags": 220,
+    "uniqueMentions": 2928,
     "externalContextTweets": 12693,
     "earliest": "2009-06-30T05:57:21.000Z",
-    "latest": "2022-08-19T09:29:10.000Z",
-    "totalFavorites": 4233,
-    "totalRetweets": 1321
+    "latest": "2026-12-23T06:42:22.000Z",
+    "totalFavorites": 4702,
+    "totalRetweets": 1369
   },
   "typeCounts": {
-    "original": 4066,
-    "reply": 6502,
-    "retweet": 858,
-    "quote": 364,
-    "media": 367
+    "original": 4257,
+    "reply": 6828,
+    "retweet": 905,
+    "quote": 469,
+    "media": 395
   },
   "byYear": [
     {
@@ -131,8 +131,8 @@
     },
     {
       "year": "2018",
-      "total": 759,
-      "deleted": 759,
+      "total": 760,
+      "deleted": 760,
       "present": 0,
       "replies": 520,
       "retweets": 18,
@@ -162,8 +162,8 @@
     {
       "year": "2021",
       "total": 74,
-      "deleted": 73,
-      "present": 1,
+      "deleted": 74,
+      "present": 0,
       "replies": 0,
       "retweets": 0,
       "quotes": 0,
@@ -171,13 +171,53 @@
     },
     {
       "year": "2022",
-      "total": 213,
-      "deleted": 32,
-      "present": 181,
-      "replies": 142,
-      "retweets": 1,
-      "quotes": 9,
+      "total": 245,
+      "deleted": 245,
+      "present": 0,
+      "replies": 169,
+      "retweets": 3,
+      "quotes": 10,
       "media": 20
+    },
+    {
+      "year": "2023",
+      "total": 84,
+      "deleted": 71,
+      "present": 13,
+      "replies": 44,
+      "retweets": 3,
+      "quotes": 7,
+      "media": 2
+    },
+    {
+      "year": "2024",
+      "total": 85,
+      "deleted": 0,
+      "present": 85,
+      "replies": 57,
+      "retweets": 3,
+      "quotes": 4,
+      "media": 8
+    },
+    {
+      "year": "2025",
+      "total": 102,
+      "deleted": 0,
+      "present": 102,
+      "replies": 71,
+      "retweets": 4,
+      "quotes": 16,
+      "media": 2
+    },
+    {
+      "year": "2026",
+      "total": 260,
+      "deleted": 0,
+      "present": 260,
+      "replies": 127,
+      "retweets": 35,
+      "quotes": 77,
+      "media": 16
     }
   ],
   "byMonth": [
@@ -813,8 +853,8 @@
     },
     {
       "month": "2018-09",
-      "total": 62,
-      "deleted": 62,
+      "total": 63,
+      "deleted": 63,
       "present": 0
     },
     {
@@ -1048,56 +1088,344 @@
     {
       "month": "2021-12",
       "total": 4,
-      "deleted": 3,
-      "present": 1
+      "deleted": 4,
+      "present": 0
     },
     {
       "month": "2022-01",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2022-02",
+      "total": 9,
+      "deleted": 9,
+      "present": 0
+    },
+    {
+      "month": "2022-03",
+      "total": 76,
+      "deleted": 76,
+      "present": 0
+    },
+    {
+      "month": "2022-04",
+      "total": 15,
+      "deleted": 15,
+      "present": 0
+    },
+    {
+      "month": "2022-05",
+      "total": 58,
+      "deleted": 58,
+      "present": 0
+    },
+    {
+      "month": "2022-06",
+      "total": 21,
+      "deleted": 21,
+      "present": 0
+    },
+    {
+      "month": "2022-07",
+      "total": 6,
+      "deleted": 6,
+      "present": 0
+    },
+    {
+      "month": "2022-08",
+      "total": 25,
+      "deleted": 25,
+      "present": 0
+    },
+    {
+      "month": "2022-09",
+      "total": 1,
+      "deleted": 1,
+      "present": 0
+    },
+    {
+      "month": "2022-10",
+      "total": 1,
+      "deleted": 1,
+      "present": 0
+    },
+    {
+      "month": "2022-11",
+      "total": 2,
+      "deleted": 2,
+      "present": 0
+    },
+    {
+      "month": "2022-12",
+      "total": 28,
+      "deleted": 28,
+      "present": 0
+    },
+    {
+      "month": "2023-01",
+      "total": 8,
+      "deleted": 8,
+      "present": 0
+    },
+    {
+      "month": "2023-02",
+      "total": 2,
+      "deleted": 2,
+      "present": 0
+    },
+    {
+      "month": "2023-03",
+      "total": 10,
+      "deleted": 10,
+      "present": 0
+    },
+    {
+      "month": "2023-04",
+      "total": 8,
+      "deleted": 8,
+      "present": 0
+    },
+    {
+      "month": "2023-05",
+      "total": 18,
+      "deleted": 18,
+      "present": 0
+    },
+    {
+      "month": "2023-06",
+      "total": 6,
+      "deleted": 6,
+      "present": 0
+    },
+    {
+      "month": "2023-07",
+      "total": 4,
+      "deleted": 4,
+      "present": 0
+    },
+    {
+      "month": "2023-08",
+      "total": 3,
+      "deleted": 3,
+      "present": 0
+    },
+    {
+      "month": "2023-09",
+      "total": 5,
+      "deleted": 5,
+      "present": 0
+    },
+    {
+      "month": "2023-10",
+      "total": 8,
+      "deleted": 7,
+      "present": 1
+    },
+    {
+      "month": "2023-11",
+      "total": 2,
+      "deleted": 0,
+      "present": 2
+    },
+    {
+      "month": "2023-12",
+      "total": 10,
+      "deleted": 0,
+      "present": 10
+    },
+    {
+      "month": "2024-01",
+      "total": 11,
+      "deleted": 0,
+      "present": 11
+    },
+    {
+      "month": "2024-02",
+      "total": 12,
+      "deleted": 0,
+      "present": 12
+    },
+    {
+      "month": "2024-03",
+      "total": 4,
+      "deleted": 0,
+      "present": 4
+    },
+    {
+      "month": "2024-05",
+      "total": 2,
+      "deleted": 0,
+      "present": 2
+    },
+    {
+      "month": "2024-06",
+      "total": 12,
+      "deleted": 0,
+      "present": 12
+    },
+    {
+      "month": "2024-07",
+      "total": 2,
+      "deleted": 0,
+      "present": 2
+    },
+    {
+      "month": "2024-09",
+      "total": 15,
+      "deleted": 0,
+      "present": 15
+    },
+    {
+      "month": "2024-10",
+      "total": 9,
+      "deleted": 0,
+      "present": 9
+    },
+    {
+      "month": "2024-11",
+      "total": 5,
+      "deleted": 0,
+      "present": 5
+    },
+    {
+      "month": "2024-12",
+      "total": 13,
+      "deleted": 0,
+      "present": 13
+    },
+    {
+      "month": "2025-01",
+      "total": 12,
+      "deleted": 0,
+      "present": 12
+    },
+    {
+      "month": "2025-03",
+      "total": 1,
+      "deleted": 0,
+      "present": 1
+    },
+    {
+      "month": "2025-04",
+      "total": 1,
+      "deleted": 0,
+      "present": 1
+    },
+    {
+      "month": "2025-06",
       "total": 3,
       "deleted": 0,
       "present": 3
     },
     {
-      "month": "2022-02",
-      "total": 9,
-      "deleted": 1,
-      "present": 8
-    },
-    {
-      "month": "2022-03",
-      "total": 76,
-      "deleted": 4,
-      "present": 72
-    },
-    {
-      "month": "2022-04",
-      "total": 15,
-      "deleted": 3,
-      "present": 12
-    },
-    {
-      "month": "2022-05",
-      "total": 58,
-      "deleted": 7,
-      "present": 51
-    },
-    {
-      "month": "2022-06",
-      "total": 21,
-      "deleted": 11,
-      "present": 10
-    },
-    {
-      "month": "2022-07",
-      "total": 6,
+      "month": "2025-07",
+      "total": 1,
       "deleted": 0,
-      "present": 6
+      "present": 1
     },
     {
-      "month": "2022-08",
-      "total": 25,
-      "deleted": 6,
-      "present": 19
+      "month": "2025-08",
+      "total": 7,
+      "deleted": 0,
+      "present": 7
+    },
+    {
+      "month": "2025-09",
+      "total": 5,
+      "deleted": 0,
+      "present": 5
+    },
+    {
+      "month": "2025-10",
+      "total": 11,
+      "deleted": 0,
+      "present": 11
+    },
+    {
+      "month": "2025-11",
+      "total": 38,
+      "deleted": 0,
+      "present": 38
+    },
+    {
+      "month": "2025-12",
+      "total": 23,
+      "deleted": 0,
+      "present": 23
+    },
+    {
+      "month": "2026-01",
+      "total": 13,
+      "deleted": 0,
+      "present": 13
+    },
+    {
+      "month": "2026-02",
+      "total": 26,
+      "deleted": 0,
+      "present": 26
+    },
+    {
+      "month": "2026-03",
+      "total": 55,
+      "deleted": 0,
+      "present": 55
+    },
+    {
+      "month": "2026-04",
+      "total": 15,
+      "deleted": 0,
+      "present": 15
+    },
+    {
+      "month": "2026-05",
+      "total": 7,
+      "deleted": 0,
+      "present": 7
+    },
+    {
+      "month": "2026-06",
+      "total": 7,
+      "deleted": 0,
+      "present": 7
+    },
+    {
+      "month": "2026-07",
+      "total": 18,
+      "deleted": 0,
+      "present": 18
+    },
+    {
+      "month": "2026-08",
+      "total": 14,
+      "deleted": 0,
+      "present": 14
+    },
+    {
+      "month": "2026-09",
+      "total": 29,
+      "deleted": 0,
+      "present": 29
+    },
+    {
+      "month": "2026-10",
+      "total": 17,
+      "deleted": 0,
+      "present": 17
+    },
+    {
+      "month": "2026-11",
+      "total": 17,
+      "deleted": 0,
+      "present": 17
+    },
+    {
+      "month": "2026-12",
+      "total": 42,
+      "deleted": 0,
+      "present": 42
     }
   ],
   "topHashtags": [
@@ -1114,12 +1442,12 @@
     {
       "tag": "nodejs",
       "count": 12,
-      "deletedCount": 7
+      "deletedCount": 12
     },
     {
       "tag": "javascript",
       "count": 9,
-      "deletedCount": 4
+      "deletedCount": 9
     },
     {
       "tag": "sydjs",
@@ -1144,82 +1472,82 @@
     {
       "tag": "programming",
       "count": 6,
-      "deletedCount": 1
+      "deletedCount": 6
     },
     {
       "tag": "software",
       "count": 6,
-      "deletedCount": 1
+      "deletedCount": 6
     },
     {
       "tag": "webdev",
       "count": 6,
-      "deletedCount": 1
+      "deletedCount": 6
     },
     {
       "tag": "bash",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "deno",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "dev",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "development",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "live",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "livecoders",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "livecoding",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "livestream",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "softwaredev",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "streaming",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "supportsmallstreamers",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "twitch",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "typescript",
       "count": 5,
-      "deletedCount": 0
+      "deletedCount": 5
     },
     {
       "tag": "html5",
@@ -1264,7 +1592,7 @@
     {
       "tag": "codapacks",
       "count": 3,
-      "deletedCount": 0
+      "deletedCount": 3
     },
     {
       "tag": "CoffeeScript",
@@ -1305,8 +1633,8 @@
   "topMentions": [
     {
       "screenName": "WriterJohnBuck",
-      "count": 263,
-      "deletedCount": 263
+      "count": 278,
+      "deletedCount": 264
     },
     {
       "screenName": "KasperTidemann",
@@ -1315,13 +1643,13 @@
     },
     {
       "screenName": "balupton",
-      "count": 169,
-      "deletedCount": 169
+      "count": 178,
+      "deletedCount": 171
     },
     {
       "screenName": "BevryMe",
-      "count": 151,
-      "deletedCount": 148
+      "count": 158,
+      "deletedCount": 153
     },
     {
       "screenName": "DocPad",
@@ -1394,12 +1722,12 @@
       "deletedCount": 50
     },
     {
-      "screenName": "rasagy",
-      "count": 48,
+      "screenName": "YouTube",
+      "count": 50,
       "deletedCount": 48
     },
     {
-      "screenName": "YouTube",
+      "screenName": "rasagy",
       "count": 48,
       "deletedCount": 48
     },
@@ -1469,6 +1797,11 @@
       "deletedCount": 35
     },
     {
+      "screenName": "elonmusk",
+      "count": 34,
+      "deletedCount": 26
+    },
+    {
       "screenName": "nodejs",
       "count": 33,
       "deletedCount": 33
@@ -1497,29 +1830,28 @@
       "screenName": "StartupHostel",
       "count": 29,
       "deletedCount": 29
-    },
-    {
-      "screenName": "dhh",
-      "count": 28,
-      "deletedCount": 28
     }
   ],
   "topDomains": [
     {
       "domain": "github.com",
-      "count": 432
+      "count": 458
     },
     {
       "domain": "twitter.com",
-      "count": 404
+      "count": 412
     },
     {
       "domain": "youtube.com",
-      "count": 276
+      "count": 301
     },
     {
       "domain": "balupton.com",
-      "count": 116
+      "count": 119
+    },
+    {
+      "domain": "x.com",
+      "count": 103
     },
     {
       "domain": "vimeo.com",
@@ -1527,7 +1859,7 @@
     },
     {
       "domain": "medium.com",
-      "count": 69
+      "count": 74
     },
     {
       "domain": "d.pr",
@@ -1539,7 +1871,7 @@
     },
     {
       "domain": "en.wikipedia.org",
-      "count": 51
+      "count": 55
     },
     {
       "domain": "bevry.me",
@@ -1566,12 +1898,12 @@
       "count": 23
     },
     {
-      "domain": "read.amazon.com.au",
+      "domain": "goodreads.com",
       "count": 22
     },
     {
-      "domain": "goodreads.com",
-      "count": 21
+      "domain": "read.amazon.com.au",
+      "count": 22
     },
     {
       "domain": "gittip.com",
@@ -1586,12 +1918,12 @@
       "count": 17
     },
     {
-      "domain": "quora.com",
+      "domain": "imdb.com",
       "count": 17
     },
     {
-      "domain": "imdb.com",
-      "count": 15
+      "domain": "quora.com",
+      "count": 17
     },
     {
       "domain": "docpad.org",
@@ -1599,6 +1931,10 @@
     },
     {
       "domain": "google.com",
+      "count": 12
+    },
+    {
+      "domain": "soundcloud.com",
       "count": 12
     },
     {
@@ -1614,16 +1950,8 @@
       "count": 11
     },
     {
-      "domain": "soundcloud.com",
-      "count": 11
-    },
-    {
       "domain": "twitch.tv",
       "count": 11
-    },
-    {
-      "domain": "chill.com",
-      "count": 10
     }
   ],
   "exports": [
@@ -1721,6 +2049,32 @@
       "removedSincePrevious": 4080,
       "mediaFiles": 21,
       "format": "YTD"
+    },
+    {
+      "id": "2023-10-23",
+      "label": "2023-10-23",
+      "date": "2023-10-23T00:00:00.000Z",
+      "sourceFile": "twitter-2023-10-23-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
+      "duplicateFiles": [],
+      "tweetCount": 88,
+      "explicitDeletedCount": 17,
+      "addedSincePrevious": 88,
+      "removedSincePrevious": 182,
+      "mediaFiles": 2,
+      "format": "YTD"
+    },
+    {
+      "id": "2026-12-28",
+      "label": "2026-12-28",
+      "date": "2026-12-28T00:00:00.000Z",
+      "sourceFile": "twitter-2026-12-28-4fa78bab90553bd09d996f0f9cdd32558eeea976048dab442a9dc13eddf45511.zip",
+      "duplicateFiles": [],
+      "tweetCount": 460,
+      "explicitDeletedCount": 0,
+      "addedSincePrevious": 460,
+      "removedSincePrevious": 88,
+      "mediaFiles": 46,
+      "format": "YTD"
     }
   ],
   "enrichment": {
@@ -1784,10 +2138,11 @@
     "note": "Direct messages, email addresses, phone numbers, IP addresses, and tokens are excluded from this archive."
   },
   "media": {
-    "files": 383,
-    "bytes": 82020766,
-    "profileFiles": 5,
-    "label": "Archived tweet media from the export zips"
+    "files": 430,
+    "bytes": 117520937,
+    "skippedLarge": 1,
+    "profileFiles": 8,
+    "label": "Archived tweet media from the export zips up to the 25 MiB Cloudflare Workers asset limit"
   },
   "sourceNote": "Built from local Twitter exports. Direct messages are excluded. Public archive records add missing tweets and thread context only when available.",
   "endpoints": {
